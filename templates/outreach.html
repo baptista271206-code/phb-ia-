@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block body %}
+<section class="prospecting-hero"><img src="{{ url_for('static', filename='mascote-phb.svg') }}" alt="Mascote PHB"><div><p class="eyebrow">CONTATO AUTORIZADO</p><h1>PHB Envio</h1><p class="muted">Envio individual de respostas pelo Messenger ou Instagram, usando as APIs oficiais da Meta.</p></div></section>
+<div class="notice"><b>Limites:</b> a pessoa precisa iniciar a conversa com sua Página ou conta profissional do Instagram. No fluxo padrão, responda dentro de 24 horas. Não use IDs coletados em pesquisas públicas para iniciar DMs. O envio exige confirmação de autorização e aprovação manual de cada mensagem. <a href="https://developers.facebook.com/docs/messenger-platform/send-messages/" target="_blank" rel="noopener noreferrer">Política oficial da Meta</a>.</div>
+<section class="panel"><h2>Configuração no Render</h2>
+<p class="muted">Messenger: {% if messenger_ready %}credenciais detectadas{% else %}faltam credenciais{% endif %}. Instagram: {% if instagram_ready %}credenciais detectadas{% else %}faltam credenciais{% endif %}.</p>
+<p>Adicione as credenciais privadas correspondentes nas Environment Variables do Render. Nunca cole tokens no painel ou no chat.</p>
+<ul><li>Facebook Messenger: <code>META_PAGE_ACCESS_TOKEN</code> e <code>META_PAGE_ID</code>, com permissão <code>pages_messaging</code>.</li><li>Instagram profissional: <code>META_IG_ACCESS_TOKEN</code> e <code>META_IG_USER_ID</code>, com permissão <code>instagram_business_manage_messages</code>.</li><li>Opcional: <code>META_GRAPH_VERSION</code> para selecionar a versão da API habilitada no seu app.</li></ul>
+</section>
+<section class="panel"><h2>Enviar uma resposta</h2><p class="muted">Use o ID de conversa/usuário fornecido pelo webhook oficial da Meta após a pessoa falar com sua conta. Não é o nome de usuário nem um ID encontrado na busca.</p>
+<form method="post" class="form-grid">
+<label>Canal<select name="channel" required><option value="messenger">Facebook Messenger</option><option value="instagram">Instagram profissional</option></select></label>
+<label>ID de conversa do webhook<input name="recipient_id" maxlength="160" placeholder="ID recebido pela API oficial" required></label>
+<label class="wide">Mensagem<textarea name="message" rows="5" maxlength="2000" placeholder="Escreva uma resposta útil à mensagem recebida..." required></textarea></label>
+<label class="wide"><span><input type="checkbox" name="authorized" value="yes" required> Confirmo que a pessoa iniciou a conversa ou autorizou este contato e que o envio está dentro das regras e da janela permitida.</span></label>
+<label class="wide"><span><input type="checkbox" name="approve" value="yes" required> Revisei e aprovo o envio desta única mensagem para esta pessoa.</span></label>
+<div class="wide"><button type="submit">Enviar mensagem aprovada</button></div>
+</form></section>
+<section class="panel"><h2>Histórico</h2>{% for item in history %}<div class="item"><div><b>{{ item.channel }} · {{ item.status }}</b><small>Destinatário: {{ item.recipient_id }}</small><small>{{ item.message }}</small><small>{{ item.created_at }} · {{ item.response_note }}</small></div></div>{% else %}<p class="muted">Nenhum envio registrado.</p>{% endfor %}</section>
+{% endblock %}
