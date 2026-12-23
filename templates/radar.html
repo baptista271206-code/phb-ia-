@@ -28,16 +28,39 @@
 </section>
 <section class="panel">
   <h2>Oportunidades salvas</h2>
-  <p class="muted">Pontuação orientativa: compatibilidade (0–3), dúvidas reais (0–3), qualidade da conversa (0–2) e regras claras que permitem divulgação (2). Qualquer regra incerta, proibição ou risco bloqueia a recomendação de divulgação.</p>
+  <p class="muted">Pontuação orientativa: compatibilidade (0–3), dúvidas reais (0–3), qualidade da conversa (0–2) e regras claras que permitem divulgação (2). Se as regras forem incertas, proibirem divulgação ou houver risco, a recomendação será bloqueada. A nota não prevê vendas.</p>
   {% for item in opportunities %}
   <div class="item">
     <div><b>{{ item.title }}</b><small>{{ item.platform }} · {{ item.status }}</small>
-    {% if item.recommendation %}<small><b>{{ item.recommendation }}</b> · Pontuação {{ item.score }}/10</small><small>{{ item.rationale }}</small>{% endif %}{% if item.note %}<small>{{ item.note }}</small>{% endif %}<small><a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">Abrir fonte ↗</a></small></div>
+    {% if item.recommendation %}<small><b>{{ item.recommendation }}</b> · Pontuação {{ item.score }}/10</small><small>{{ item.rationale }}</small>{% endif %}
+    {% if item.note %}<small>{{ item.note }}</small>{% endif %}
+    <small><a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">Abrir fonte ↗</a></small></div>
     <form method="post" action="{{ url_for('opportunity_status', item_id=item.id) }}" class="inline-form">
       <select name="status">{% for status in ["Para avaliar", "Aprovada", "Descartada", "Já utilizada"] %}<option value="{{ status }}" {% if item.status == status %}selected{% endif %}>{{ status }}</option>{% endfor %}</select>
       <button class="secondary" type="submit">Atualizar</button>
     </form>
   </div>
+  <details class="assessment">
+    <summary>Avaliar esta oportunidade</summary>
+    <form method="post" action="{{ url_for('evaluate_opportunity', item_id=item.id) }}" class="form-grid">
+      <label>Compatibilidade com o tema (0–3)
+        <select name="relevance"><option value="0">0 — nenhuma</option><option value="1">1 — baixa</option><option value="2">2 — boa</option><option value="3">3 — muito alta</option></select>
+      </label>
+      <label>Há dúvidas reais que seu conteúdo responde? (0–3)
+        <select name="questions"><option value="0">0 — não</option><option value="1">1 — poucas</option><option value="2">2 — algumas</option><option value="3">3 — muitas</option></select>
+      </label>
+      <label>Qualidade/atividade das conversas (0–2)
+        <select name="activity"><option value="0">0 — baixa ou spam</option><option value="1">1 — razoável</option><option value="2">2 — boa</option></select>
+      </label>
+      <label>As regras permitem divulgação?
+        <select name="promotion_allowed"><option value="incerto">Não sei / regras incertas</option><option value="nao">Não permitem</option><option value="sim">Sim, permitem claramente</option></select>
+      </label>
+      <label class="wide">Sinal de risco observado
+        <select name="risk_signal"><option value="nenhum">Nenhum identificado</option><option value="golpe">Golpe ou fraude</option><option value="odio_violencia">Ódio ou violência</option><option value="ilegal_exploracao">Atividade ilegal ou exploração</option><option value="outro">Outro sinal preocupante</option></select>
+      </label>
+      <div class="wide"><button type="submit">Calcular e salvar triagem</button></div>
+    </form>
+  </details>
   {% else %}<p class="muted">Ainda não há oportunidades salvas.</p>{% endfor %}
 </section>
 {% endblock %}
