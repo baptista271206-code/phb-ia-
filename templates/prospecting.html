@@ -2,9 +2,9 @@
 <section class="prospecting-hero">
   <img src="{{ url_for('static', filename='mascote-phb.svg') }}" alt="Shopinho, mascote dourado da PHB IA">
   <div><p class="eyebrow">PROSPECÇÃO E INTELIGÊNCIA COMERCIAL</p><h1>PHB Conexões</h1>
-  <p class="muted">Pesquisa páginas públicas indexadas em Facebook, YouTube, Instagram e na web, identifica dúvidas sobre TikTok Shop e ajuda a preparar respostas.</p></div>
+  <p class="muted">Pesquisa páginas públicas, identifica dúvidas sobre TikTok Shop e prepara conteúdo para você revisar.</p></div>
 </section>
-<div class="notice"><b>Modo responsável:</b> a pesquisa encontra páginas e discussões públicas, não coleta perfis privados nem dispara mensagens. A IA gera sugestões para conversas autorizadas. O envio individual pelo Telegram fica na área própria e exige destino autorizado e aprovação manual.</div>
+<div class="notice"><b>Operação sem contas conectadas:</b> a PHB IA pode pesquisar páginas públicas e preparar rascunhos. Ela não entra em grupos, não comenta, não envia DMs e não publica em outras plataformas. Essas ações exigem uma conta autenticada e as permissões correspondentes.</div>
 <section class="stats compact">
   <div class="stat"><span>Resultados guardados</span><strong>{{ counts.prospects }}</strong></div>
   <div class="stat"><span>Possível intenção de aprendizado</span><strong>{{ counts.high_intent }}</strong></div>
@@ -16,12 +16,12 @@
   {% if not search_ready or not ai_ready %}<p class="muted">Para ativar a inteligência conversacional, adicione <b>OPENAI_API_KEY</b> nas variáveis de ambiente do serviço PHB IA no Render. A pesquisa pode começar em modo compartilhado; adicione <b>TAVILY_API_KEY</b> para ter uma cota própria. Nunca coloque essas chaves no código ou nesta conversa. Opcional: defina OPENAI_MODEL.</p>{% endif %}
 </section>
 
-<section class="panel"><h2>1. Pesquisar oportunidades</h2>
+<section class="panel"><h2>1. Executar uma rodada de prospecção</h2>
   <form method="post" action="{{ url_for('prospecting_search') }}" class="form-grid">
     <label class="wide">Assunto para pesquisar<input name="topic" maxlength="180" value="TikTok Shop afiliados para iniciantes" required></label>
-    <div class="wide"><button type="submit" {% if not search_ready %}disabled{% endif %}>Executar pesquisa pública</button></div>
+    <div class="wide"><button type="submit" {% if not search_ready %}disabled{% endif %}>Pesquisar e preparar conteúdo</button></div>
   </form>
-  <p class="muted">A pesquisa procura páginas públicas indexadas do Facebook, YouTube e Instagram, além da web. Não entra em grupos fechados nem acessa mensagens privadas. Reddit fica fora da busca comercial automatizada até haver autorização expressa da plataforma.</p>
+  <p class="muted">Ao clicar, ela faz buscas públicas, classifica os resultados, salva oportunidades e cria um rascunho educativo na área Conteúdos. A rodada é iniciada por você; não fica rodando em segundo plano nem envia mensagens automaticamente.</p>
 </section>
 <section class="panel"><h2>2. Oportunidades encontradas</h2>
   {% for p in prospects %}<div class="item prospect-row"><div class="prospect-main"><b>{{ p.title }}</b><small>{{ p.platform }} · Sinal: {{ p.intent }} · Pontuação orientativa: {{ p.score }}/10</small><small>{{ p.snippet }}</small><small><a href="{{ p.url }}" target="_blank" rel="noopener noreferrer">Abrir discussão pública ↗</a></small>
