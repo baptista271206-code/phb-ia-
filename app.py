@@ -228,7 +228,7 @@ def make_copy(style, audience, product, link):
 
 @app.before_request
 def require_login():
-    if request.endpoint in ("health", "public_home", "about", "login", "logout", "static", "meta_webhook"):
+    if request.endpoint in ("health", "public_home", "training_page", "about", "login", "logout", "static", "meta_webhook"):
         return None
     username = os.environ.get("PHB_USERNAME", "").strip()
     password = os.environ.get("PHB_PASSWORD", "")
@@ -267,6 +267,13 @@ def logout():
 @app.route("/")
 def public_home():
     return render_template("public.html")
+
+
+@app.route("/treinamento/<slug>")
+def training_page(slug):
+    if slug != "codigo-das-views":
+        return "Página não encontrada", 404
+    return render_template("codigo_das_views.html")
 
 
 @app.route("/dashboard")
