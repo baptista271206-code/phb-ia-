@@ -403,6 +403,11 @@ def cakto_webhook():
 def health():
     return {"status": "ok", "app": "PHB IA"}
 
+@app.route("/strategy")
+def strategy():
+    return render_template("strategy.html")
+
+
 @app.route("/about")
 def about():
     return render_template("about.html")
