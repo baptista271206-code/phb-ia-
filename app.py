@@ -1,5 +1,8 @@
 import os
 import sqlite3
+import hashlib
+import hmac
+import time
 from datetime import datetime
 from flask import Flask, render_template, request, redirect, url_for, flash
 
@@ -79,6 +82,15 @@ def init_db():
         note TEXT DEFAULT '',
         created_at TEXT NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS cakto_orders (
+        order_id TEXT PRIMARY KEY,
+        event TEXT NOT NULL,
+        status TEXT NOT NULL,
+        amount REAL DEFAULT 0,
+        commission REAL DEFAULT 0,
+        product_name TEXT DEFAULT '',
+        created_at TEXT NOT NULL
+    );
     CREATE TABLE IF NOT EXISTS communities (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         name TEXT NOT NULL,
@@ -102,10 +114,11 @@ def init_db():
 def totals():
     conn = db()
     m = conn.execute("SELECT COALESCE(SUM(clicks),0) clicks, COALESCE(SUM(sales),0) sales, COALESCE(SUM(commission),0) commission FROM metrics").fetchone()
+    cakto = conn.execute("SELECT COALESCE(SUM(CASE WHEN status='paid' THEN 1 ELSE 0 END),0) sales, COALESCE(SUM(CASE WHEN status='paid' THEN commission ELSE 0 END),0) commission FROM cakto_orders").fetchone()
     p = conn.execute("SELECT COUNT(*) n FROM products").fetchone()["n"]
     c = conn.execute("SELECT COUNT(*) n FROM content").fetchone()["n"]
     conn.close()
-    return {"clicks": m["clicks"], "sales": m["sales"], "commission": m["commission"], "products": p, "contents": c}
+    return {"clicks": m["clicks"], "sales": m["sales"] + cakto["sales"], "commission": m["commission"] + cakto["commission"], "products": p, "contents": c}
 
 def make_copy(style, audience, product, link):
     disclosure = "Publicidade: posso receber uma comissão se você adquirir o treinamento pelo meu link."
@@ -210,8 +223,9 @@ def results():
         conn.close()
         return redirect(url_for("results"))
     rows = conn.execute("SELECT * FROM metrics ORDER BY id DESC").fetchall()
+    cakto_rows = conn.execute("SELECT * FROM cakto_orders ORDER BY created_at DESC LIMIT 20").fetchall()
     conn.close()
-    return render_template("results.html", metrics=rows, stats=totals())
+    return render_template("results.html", metrics=rows, cakto_orders=cakto_rows, stats=totals())
 
 @app.route("/communities", methods=["GET", "POST"])
 def communities():
@@ -237,6 +251,94 @@ def communities():
     rows = conn.execute("SELECT * FROM communities ORDER BY id DESC").fetchall()
     conn.close()
     return render_template("communities.html", communities=rows)
+
+
+@app.route("/webhooks/cakto", methods=["POST"])
+def cakto_webhook():
+    webhook_secret = os.environ.get("CAKTO_WEBHOOK_SECRET", "").strip()
+    if not webhook_secret:
+        return {"error": "Webhook ainda não configurado no servidor."}, 503
+
+    raw_body = request.get_data(cache=True)
+    timestamp = request.headers.get("X-Cakto-Timestamp", "")
+    signature = request.headers.get("X-Cakto-Signature", "")
+    try:
+        sent_at = int(timestamp)
+    except (TypeError, ValueError):
+        return {"error": "Timestamp inválido."}, 401
+
+    if abs(time.time() - sent_at) > 300:
+        return {"error": "Notificação expirada."}, 401
+
+    expected = hmac.new(
+        webhook_secret.encode("utf-8"),
+        timestamp.encode("utf-8") + b"." + raw_body,
+        hashlib.sha256
+    ).hexdigest()
+    if not hmac.compare_digest(signature, "v1=" + expected):
+        return {"error": "Assinatura inválida."}, 401
+
+    payload = request.get_json(silent=True) or {}
+    received_secret = str(payload.get("secret", ""))
+    if not hmac.compare_digest(received_secret, webhook_secret):
+        return {"error": "Chave secreta inválida."}, 401
+
+    event = str(payload.get("event", ""))
+    data = payload.get("data", [])
+    orders = data if isinstance(data, list) else [data]
+    conn = db()
+    processed = 0
+    try:
+        for item in orders:
+            if not isinstance(item, dict) or not item.get("id"):
+                continue
+            order_id = str(item["id"])
+            old = conn.execute("SELECT status, commission FROM cakto_orders WHERE order_id=?", (order_id,)).fetchone()
+            old_commission = float(old["commission"] or 0) if old else 0.0
+            old_status = old["status"] if old else ""
+            if event == "purchase_approved":
+                status = "paid"
+            elif event == "refund":
+                status = "refunded"
+            elif event == "chargeback":
+                status = "chargeback"
+            else:
+                continue
+
+            try:
+                amount = float(item.get("amount") or 0)
+            except (TypeError, ValueError):
+                amount = 0.0
+            commission = 0.0
+            for part in item.get("commissions") or []:
+                if isinstance(part, dict) and "affiliate" in str(part.get("type", "")).lower():
+                    try:
+                        commission += float(part.get("totalAmount") or 0)
+                    except (TypeError, ValueError):
+                        pass
+            if status != "paid":
+                commission = 0.0
+            elif commission == 0 and old_status == "paid":
+                commission = old_commission
+
+            product = item.get("product") or {}
+            product_name = str(product.get("name") or "")
+            conn.execute(
+                """INSERT INTO cakto_orders(order_id,event,status,amount,commission,product_name,created_at)
+                   VALUES(?,?,?,?,?,?,?)
+                   ON CONFLICT(order_id) DO UPDATE SET
+                   event=excluded.event,status=excluded.status,amount=excluded.amount,
+                   commission=excluded.commission,product_name=excluded.product_name,created_at=excluded.created_at""",
+                (order_id, event, status, amount, commission, product_name, datetime.now().isoformat(timespec="seconds"))
+            )
+            processed += 1
+        conn.commit()
+    except Exception:
+        conn.close()
+        app.logger.exception("Falha ao processar webhook Cakto")
+        return {"error": "Falha interna ao processar notificação."}, 500
+    conn.close()
+    return {"status": "received", "processed": processed}, 200
 
 @app.route("/health")
 def health():
