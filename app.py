@@ -144,6 +144,23 @@ def init_db():
         reply TEXT NOT NULL,
         created_at TEXT NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS telegram_destinations (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        chat_id TEXT NOT NULL UNIQUE,
+        label TEXT NOT NULL,
+        consent_note TEXT NOT NULL,
+        active INTEGER DEFAULT 1,
+        created_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS telegram_messages (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        destination_id INTEGER NOT NULL,
+        message TEXT NOT NULL,
+        status TEXT NOT NULL,
+        telegram_message_id TEXT DEFAULT '',
+        error TEXT DEFAULT '',
+        created_at TEXT NOT NULL
+    );
     CREATE TABLE IF NOT EXISTS opportunities (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         title TEXT NOT NULL,
@@ -501,6 +518,88 @@ def prospect_status(item_id):
     conn.close()
     flash("Status atualizado.", "success")
     return redirect(url_for("prospecting"))
+
+
+
+def _telegram_api(method, payload=None):
+    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    if not token:
+        raise RuntimeError("Configure TELEGRAM_BOT_TOKEN nas variáveis privadas do Render.")
+    req = urllib.request.Request(
+        "https://api.telegram.org/bot" + token + "/" + method,
+        data=json.dumps(payload or {}).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST"
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=20) as response:
+            data = json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", errors="replace")[:500]
+        raise RuntimeError("Telegram recusou a operação: " + detail)
+    if not data.get("ok"):
+        raise RuntimeError("Telegram API: " + str(data.get("description", "erro desconhecido")))
+    return data.get("result", {})
+
+
+@app.route("/telegram", methods=["GET", "POST"])
+def telegram():
+    if request.method == "POST":
+        action = request.form.get("action", "")
+        conn = db()
+        try:
+            if action == "add":
+                chat_id = request.form.get("chat_id", "").strip()
+                label = request.form.get("label", "").strip()[:100]
+                consent_note = request.form.get("consent_note", "").strip()[:500]
+                if not chat_id or len(chat_id) > 80 or not label or not consent_note or request.form.get("consent") != "yes":
+                    raise RuntimeError("Informe chat ID, identificação, como a pessoa autorizou o contato e confirme a autorização.")
+                conn.execute(
+                    "INSERT INTO telegram_destinations(chat_id,label,consent_note,active,created_at) VALUES(?,?,?,?,?)",
+                    (chat_id, label, consent_note, 1, datetime.now().isoformat(timespec="seconds"))
+                )
+                conn.commit()
+                flash("Destino autorizado registrado. O bot só consegue enviar se a pessoa iniciou o bot ou se ele foi adicionado ao grupo.", "success")
+            elif action == "send":
+                destination_id = int(request.form.get("destination_id", "0"))
+                message = request.form.get("message", "").strip()
+                if request.form.get("approve") != "yes":
+                    raise RuntimeError("Marque a aprovação manual antes de enviar.")
+                if not message or len(message) > 4000:
+                    raise RuntimeError("A mensagem precisa ter entre 1 e 4.000 caracteres.")
+                dest = conn.execute("SELECT * FROM telegram_destinations WHERE id=? AND active=1", (destination_id,)).fetchone()
+                if not dest:
+                    raise RuntimeError("Destino não encontrado ou desativado.")
+                result = _telegram_api("sendMessage", {"chat_id": dest["chat_id"], "text": message, "disable_web_page_preview": False})
+                conn.execute(
+                    "INSERT INTO telegram_messages(destination_id,message,status,telegram_message_id,error,created_at) VALUES(?,?,?,?,?,?)",
+                    (destination_id, message, "Enviada", str(result.get("message_id", "")), "", datetime.now().isoformat(timespec="seconds"))
+                )
+                conn.commit()
+                flash("Mensagem enviada para " + dest["label"] + ".", "success")
+            elif action == "remove":
+                destination_id = int(request.form.get("destination_id", "0"))
+                conn.execute("UPDATE telegram_destinations SET active=0 WHERE id=?", (destination_id,))
+                conn.commit()
+                flash("Destino desativado; novos envios bloqueados.", "success")
+            elif action == "test":
+                bot = _telegram_api("getMe")
+                flash("Conexão OK: @" + str(bot.get("username", "bot")) + ".", "success")
+            else:
+                raise RuntimeError("Ação não reconhecida.")
+        except Exception as exc:
+            conn.rollback()
+            flash(str(exc)[:500], "error")
+        finally:
+            conn.close()
+        return redirect(url_for("telegram"))
+    conn = db()
+    destinations = conn.execute("SELECT * FROM telegram_destinations WHERE active=1 ORDER BY id DESC").fetchall()
+    history = conn.execute("""SELECT m.*, d.label FROM telegram_messages m
+        LEFT JOIN telegram_destinations d ON d.id=m.destination_id ORDER BY m.id DESC LIMIT 15""").fetchall()
+    conn.close()
+    return render_template("telegram.html", destinations=destinations, history=history,
+                           bot_configured=bool(os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()))
 
 
 @app.route("/radar", methods=["GET", "POST"])
