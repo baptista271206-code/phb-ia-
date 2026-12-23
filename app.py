@@ -8,7 +8,7 @@ import urllib.request
 import urllib.error
 from urllib.parse import quote_plus
 from datetime import datetime
-from flask import Flask, render_template, request, redirect, url_for, flash
+from flask import Flask, render_template, request, redirect, url_for, flash, session
 
 DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
 
@@ -45,7 +45,7 @@ class PostgresConnection:
         self.connection.close()
 
 app = Flask(__name__)
-app.secret_key = os.environ.get("SECRET_KEY", "troque-esta-chave-em-producao")
+app.secret_key = os.environ.get("SECRET_KEY")
 DB_PATH = os.environ.get("DB_PATH", "phb_ia.db")
 DEFAULT_LINK = "https://pay.cakto.com.br/zd459qr_795852?affiliate=YuR7Ab9M"
 
@@ -181,6 +181,45 @@ def make_copy(style, audience, product, link):
         "beneficios": f"Se você está pesquisando sobre afiliados, um bom começo é entender as etapas: escolher produtos, produzir conteúdo e acompanhar resultados. O treinamento {product} aborda esse universo. Confira o que está incluído antes de decidir: {link}\n\n{disclosure}"
     }
     return options.get(style, options["direto"])
+
+
+@app.before_request
+def require_login():
+    if request.endpoint in ("health", "login", "logout", "static"):
+        return None
+    username = os.environ.get("PHB_USERNAME", "").strip()
+    password = os.environ.get("PHB_PASSWORD", "")
+    if not username or not password or not app.secret_key:
+        return render_template("login.html", setup_required=True), 503
+    if not session.get("phb_authenticated"):
+        return redirect(url_for("login", next=request.path))
+    return None
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    username = os.environ.get("PHB_USERNAME", "").strip()
+    password = os.environ.get("PHB_PASSWORD", "")
+    setup_required = not username or not password or not app.secret_key
+    if request.method == "POST" and not setup_required:
+        supplied_user = request.form.get("username", "")
+        supplied_password = request.form.get("password", "")
+        if hmac.compare_digest(supplied_user, username) and hmac.compare_digest(supplied_password, password):
+            session.clear()
+            session["phb_authenticated"] = True
+            destination = request.args.get("next", "")
+            if not destination.startswith("/") or destination.startswith("//"):
+                destination = url_for("index")
+            return redirect(destination)
+        flash("Usuário ou senha incorretos.", "error")
+    return render_template("login.html", setup_required=setup_required)
+
+
+@app.route("/logout", methods=["POST"])
+def logout():
+    session.clear()
+    return redirect(url_for("login"))
+
 
 @app.route("/")
 def index():
