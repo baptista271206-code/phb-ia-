@@ -1,0 +1,41 @@
+{% extends "base.html" %}{% block body %}
+<p class="eyebrow">PESQUISA DE OPORTUNIDADES</p>
+<h1>Radar PHB</h1>
+<p class="muted">Encontre discussões públicas relacionadas ao seu produto e guarde oportunidades para avaliar.</p>
+<div class="notice"><b>Versão inicial assistida:</b> o Radar monta pesquisas e abre fontes públicas. Ele não lê resultados automaticamente, não identifica pessoas individualmente e não publica nada. Você precisa analisar cada página e respeitar as regras do canal.</div>
+<section class="panel">
+  <h2>Preparar pesquisa</h2>
+  <form method="get" class="form-grid">
+    <label>Tema ou produto<input name="topic" maxlength="120" value="{{ topic }}" placeholder="Ex.: TikTok Shop para afiliados" required></label>
+    <label>Público que deseja entender<input name="audience" maxlength="120" value="{{ audience }}" placeholder="Ex.: iniciantes em criação de conteúdo"></label>
+    <div class="wide"><button type="submit">Gerar pesquisas</button></div>
+  </form>
+</section>
+<section class="panel">
+  <h2>Fontes para pesquisar</h2>
+  <p class="muted">Abra uma fonte, observe dúvidas reais, regras e relevância. Não entre em contato nem divulgue antes de verificar se isso é permitido.</p>
+  {% for item in searches %}<div class="item"><div><b>{{ item.name }}</b><small>{{ item.description }}</small></div><a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">Abrir pesquisa ↗</a></div>{% endfor %}
+</section>
+<section class="panel">
+  <h2>Salvar oportunidade encontrada</h2>
+  <form method="post" class="form-grid">
+    <label>Nome da comunidade, página ou discussão<input name="title" required maxlength="180" placeholder="Ex.: Comunidade sobre TikTok Shop"></label>
+    <label>Plataforma<select name="platform"><option>Reddit</option><option>YouTube</option><option>TikTok</option><option>Fórum / site</option><option>Outra</option></select></label>
+    <label class="wide">Link público<input name="url" type="url" required placeholder="https://..."></label>
+    <label class="wide">O que encontrou / regras de divulgação<textarea name="note" rows="3" placeholder="Registre o tema, dúvidas frequentes e se a divulgação é permitida."></textarea></label>
+    <div class="wide"><button type="submit">Salvar no Radar</button></div>
+  </form>
+</section>
+<section class="panel">
+  <h2>Oportunidades salvas</h2>
+  {% for item in opportunities %}
+  <div class="item">
+    <div><b>{{ item.title }}</b><small>{{ item.platform }} · {{ item.status }}</small>{% if item.note %}<small>{{ item.note }}</small>{% endif %}<small><a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">Abrir fonte ↗</a></small></div>
+    <form method="post" action="{{ url_for('opportunity_status', item_id=item.id) }}" class="inline-form">
+      <select name="status">{% for status in ["Para avaliar", "Aprovada", "Descartada", "Já utilizada"] %}<option value="{{ status }}" {% if item.status == status %}selected{% endif %}>{{ status }}</option>{% endfor %}</select>
+      <button class="secondary" type="submit">Atualizar</button>
+    </form>
+  </div>
+  {% else %}<p class="muted">Ainda não há oportunidades salvas.</p>{% endfor %}
+</section>
+{% endblock %}
