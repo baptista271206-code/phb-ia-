@@ -3,6 +3,7 @@ import sqlite3
 import hashlib
 import hmac
 import time
+from urllib.parse import quote_plus
 from datetime import datetime
 from flask import Flask, render_template, request, redirect, url_for, flash
 
@@ -99,6 +100,15 @@ def init_db():
         rules TEXT DEFAULT '',
         risk TEXT DEFAULT 'Pendente',
         decision TEXT DEFAULT 'Aguardando revisão',
+        created_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS opportunities (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        title TEXT NOT NULL,
+        platform TEXT DEFAULT '',
+        url TEXT NOT NULL,
+        note TEXT DEFAULT '',
+        status TEXT DEFAULT 'Para avaliar',
         created_at TEXT NOT NULL
     );
     """)
@@ -226,6 +236,55 @@ def results():
     cakto_rows = conn.execute("SELECT * FROM cakto_orders ORDER BY created_at DESC LIMIT 20").fetchall()
     conn.close()
     return render_template("results.html", metrics=rows, cakto_orders=cakto_rows, stats=totals())
+
+@app.route("/radar", methods=["GET", "POST"])
+def radar():
+    conn = db()
+    if request.method == "POST":
+        title = request.form.get("title", "").strip()
+        platform = request.form.get("platform", "").strip()
+        url = request.form.get("url", "").strip()
+        note = request.form.get("note", "").strip()
+        if not title or not url.startswith(("https://", "http://")):
+            flash("Informe um título e um endereço válido começando com http:// ou https://.", "error")
+        else:
+            conn.execute(
+                "INSERT INTO opportunities(title,platform,url,note,status,created_at) VALUES(?,?,?,?,?,?)",
+                (title, platform, url, note, "Para avaliar", datetime.now().isoformat(timespec="seconds"))
+            )
+            conn.commit()
+            flash("Oportunidade salva no Radar.", "success")
+        conn.close()
+        return redirect(url_for("radar"))
+
+    topic = request.args.get("topic", "TikTok Shop afiliados").strip()[:120]
+    audience = request.args.get("audience", "pessoas interessadas em criar conteúdo e vender online").strip()[:120]
+    phrase = f'"{topic}" {audience}'.strip()
+    encoded = quote_plus(phrase)
+    searches = [
+        {"name": "Google", "url": "https://www.google.com/search?q=" + encoded, "description": "Páginas públicas, artigos e discussões"},
+        {"name": "Reddit", "url": "https://www.reddit.com/search/?q=" + encoded, "description": "Discussões e dúvidas em comunidades"},
+        {"name": "YouTube", "url": "https://www.youtube.com/results?search_query=" + encoded, "description": "Vídeos, comentários e temas recorrentes"},
+        {"name": "TikTok", "url": "https://www.tiktok.com/search?q=" + encoded, "description": "Conteúdos públicos relacionados ao tema"}
+    ]
+    opportunities = conn.execute("SELECT * FROM opportunities ORDER BY id DESC LIMIT 50").fetchall()
+    conn.close()
+    return render_template("radar.html", topic=topic, audience=audience, searches=searches, opportunities=opportunities)
+
+
+@app.route("/opportunities/<int:item_id>/status", methods=["POST"])
+def opportunity_status(item_id):
+    status = request.form.get("status", "Para avaliar")
+    allowed = ["Para avaliar", "Aprovada", "Descartada", "Já utilizada"]
+    if status not in allowed:
+        status = "Para avaliar"
+    conn = db()
+    conn.execute("UPDATE opportunities SET status=? WHERE id=?", (status, item_id))
+    conn.commit()
+    conn.close()
+    flash("Status da oportunidade atualizado.", "success")
+    return redirect(url_for("radar"))
+
 
 @app.route("/communities", methods=["GET", "POST"])
 def communities():
