@@ -170,7 +170,23 @@ def init_db():
         response_note TEXT DEFAULT '',
         created_at TEXT NOT NULL
     );
-        CREATE TABLE IF NOT EXISTS opportunities (
+        CREATE TABLE IF NOT EXISTS meta_inbound (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        message_id TEXT NOT NULL UNIQUE,
+        channel TEXT NOT NULL,
+        sender_id TEXT NOT NULL,
+        message TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'Recebida',
+        reply TEXT DEFAULT '',
+        created_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS meta_optouts (
+        channel TEXT NOT NULL,
+        sender_id TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        PRIMARY KEY(channel, sender_id)
+    );
+    CREATE TABLE IF NOT EXISTS opportunities (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         title TEXT NOT NULL,
         platform TEXT DEFAULT '',
@@ -212,7 +228,7 @@ def make_copy(style, audience, product, link):
 
 @app.before_request
 def require_login():
-    if request.endpoint in ("health", "login", "logout", "static"):
+    if request.endpoint in ("health", "login", "logout", "static", "meta_webhook"):
         return None
     username = os.environ.get("PHB_USERNAME", "").strip()
     password = os.environ.get("PHB_PASSWORD", "")
@@ -839,7 +855,7 @@ def cakto_webhook():
 
 
 def _meta_send(channel, recipient_id, message):
-    version = os.environ.get("META_GRAPH_VERSION", "v26.0").strip()
+    version = os.environ.get("META_GRAPH_VERSION", "v27.0").strip()
     if channel == "messenger":
         token = os.environ.get("META_PAGE_ACCESS_TOKEN", "").strip()
         sender_id = os.environ.get("META_PAGE_ID", "").strip()
@@ -852,7 +868,7 @@ def _meta_send(channel, recipient_id, message):
         sender_id = os.environ.get("META_IG_USER_ID", "").strip()
         if not token or not sender_id:
             raise RuntimeError("Configure META_IG_ACCESS_TOKEN e META_IG_USER_ID no Render.")
-        endpoint = f"https://graph.instagram.com/{version}/{sender_id}/messages"
+        host = os.environ.get("META_IG_API_HOST", "graph.instagram.com").strip()\n        endpoint = f"https://{host}/{version}/{sender_id}/messages"
         payload = {"recipient": {"id": recipient_id}, "message": {"text": message}}
     else:
         raise RuntimeError("Canal não suportado.")
@@ -871,48 +887,101 @@ def _meta_send(channel, recipient_id, message):
     return str(result.get("message_id") or result.get("recipient_id") or "Aceito pela API")
 
 
-@app.route("/outreach", methods=["GET", "POST"])
+@app.route("/outreach", methods=["GET"])
 def outreach():
-    if request.method == "POST":
-        channel = request.form.get("channel", "")
-        recipient_id = request.form.get("recipient_id", "").strip()
-        message = request.form.get("message", "").strip()
-        authorized = request.form.get("authorized") == "yes"
-        approved = request.form.get("approve") == "yes"
-        if channel not in ["messenger", "instagram"] or not recipient_id or len(recipient_id) > 160:
-            flash("Informe um canal e o ID de conversa válido recebido pela integração oficial.", "error")
-            return redirect(url_for("outreach"))
-        if not message or len(message) > 2000:
-            flash("A mensagem deve ter entre 1 e 2.000 caracteres.", "error")
-            return redirect(url_for("outreach"))
-        if not authorized or not approved:
-            flash("Confirme que a pessoa iniciou a conversa/autorizou o contato e aprove esta mensagem individual.", "error")
-            return redirect(url_for("outreach"))
-        try:
-            result_id = _meta_send(channel, recipient_id, message)
-            status = "Enviada pela API"
-            note = "ID de retorno: " + result_id
-            flash("A Meta aceitou a mensagem. Confira a caixa de entrada para confirmar a entrega.", "success")
-        except Exception as exc:
-            status = "Falha"
-            note = str(exc)[:500]
-            flash("Não foi possível enviar: " + note, "error")
-        conn = db()
-        conn.execute(
-            "INSERT INTO meta_message_log(channel,recipient_id,message,status,response_note,created_at) VALUES(?,?,?,?,?,?)",
-            (channel, recipient_id, message, status, note, datetime.now().isoformat(timespec="seconds"))
-        )
-        conn.commit()
-        conn.close()
-        return redirect(url_for("outreach"))
     conn = db()
-    history = conn.execute("SELECT * FROM meta_message_log ORDER BY id DESC LIMIT 20").fetchall()
+    history = conn.execute("SELECT * FROM meta_inbound ORDER BY id DESC LIMIT 30").fetchall()
     conn.close()
-    return render_template(
-        "outreach.html", history=history,
-        messenger_ready=bool(os.environ.get("META_PAGE_ACCESS_TOKEN", "").strip() and os.environ.get("META_PAGE_ID", "").strip()),
-        instagram_ready=bool(os.environ.get("META_IG_ACCESS_TOKEN", "").strip() and os.environ.get("META_IG_USER_ID", "").strip())
-    )
+    return render_template("outreach.html", history=history)
+
+
+
+@app.route("/webhooks/meta", methods=["GET", "POST"])
+def meta_webhook():
+    if request.method == "GET":
+        mode = request.args.get("hub.mode", "")
+        token = request.args.get("hub.verify_token", "")
+        challenge = request.args.get("hub.challenge", "")
+        expected = os.environ.get("META_WEBHOOK_VERIFY_TOKEN", "").strip()
+        if mode == "subscribe" and expected and hmac.compare_digest(token, expected):
+            return challenge, 200
+        return "Verification failed", 403
+
+    app_secret = os.environ.get("META_APP_SECRET", "").strip()
+    signature = request.headers.get("X-Hub-Signature-256", "")
+    raw = request.get_data(cache=True)
+    if not app_secret or not signature.startswith("sha256="):
+        return "Signature configuration missing", 403
+    digest = hmac.new(app_secret.encode("utf-8"), raw, hashlib.sha256).hexdigest()
+    if not hmac.compare_digest(signature, "sha256=" + digest):
+        return "Invalid signature", 403
+
+    payload = request.get_json(silent=True) or {}
+    obj = payload.get("object", "")
+    channel = "messenger" if obj == "page" else ("instagram" if obj == "instagram" else "")
+    if not channel:
+        return "EVENT_RECEIVED", 200
+
+    processed = 0
+    for entry in payload.get("entry", []):
+        events = entry.get("messaging", []) if isinstance(entry, dict) else []
+        for event in events:
+            if not isinstance(event, dict):
+                continue
+            msg = event.get("message") or {}
+            sender = (event.get("sender") or {}).get("id", "")
+            message_id = msg.get("mid", "")
+            text_in = msg.get("text", "").strip()
+            if not sender or not message_id or not text_in or msg.get("is_echo"):
+                continue
+
+            conn = db()
+            try:
+                conn.execute(
+                    "INSERT INTO meta_inbound(message_id,channel,sender_id,message,status,created_at) VALUES(?,?,?,?,?,?) ON CONFLICT(message_id) DO NOTHING",
+                    (str(message_id), channel, str(sender), text_in[:4000], "Recebida", datetime.now().isoformat(timespec="seconds"))
+                )
+                inserted = conn.execute("SELECT status FROM meta_inbound WHERE message_id=?", (str(message_id),)).fetchone()
+                if not inserted or inserted["status"] != "Recebida":
+                    conn.close()
+                    continue
+                optout_words = {"parar", "pare", "cancelar", "sair", "stop", "não quero mensagens", "nao quero mensagens"}
+                if text_in.casefold().strip(" .!?,") in optout_words:
+                    conn.execute(
+                        "INSERT INTO meta_optouts(channel,sender_id,created_at) VALUES(?,?,?) ON CONFLICT(channel,sender_id) DO NOTHING",
+                        (channel, str(sender), datetime.now().isoformat(timespec="seconds"))
+                    )
+                    conn.execute("UPDATE meta_inbound SET status='Opt-out respeitado' WHERE message_id=?", (str(message_id),))
+                    conn.commit()
+                    conn.close()
+                    processed += 1
+                    continue
+                opted_out = conn.execute("SELECT 1 FROM meta_optouts WHERE channel=? AND sender_id=?", (channel, str(sender))).fetchone()
+                conn.commit()
+                conn.close()
+                if opted_out:
+                    continue
+
+                if os.environ.get("PHB_AUTO_REPLY", "false").lower() == "true":
+                    try:
+                        reply = _adaptive_reply("Canal: " + channel + ". A pessoa iniciou a conversa. Seja transparente que é uma assistente virtual da PHB IA. Se a pessoa não demonstrar interesse no curso, não envie link.", text_in)
+                        reply = "Sou a assistente virtual da PHB IA. " + reply
+                        _meta_send(channel, str(sender), reply[:1900])
+                        conn = db()
+                        conn.execute("UPDATE meta_inbound SET status='Resposta enviada pela API', reply=? WHERE message_id=?", (reply[:4000], str(message_id)))
+                        conn.commit()
+                        conn.close()
+                    except Exception as exc:
+                        app.logger.exception("Falha na resposta automática Meta")
+                        conn = db()
+                        conn.execute("UPDATE meta_inbound SET status='Falha na resposta', reply=? WHERE message_id=?", (str(exc)[:1000], str(message_id)))
+                        conn.commit()
+                        conn.close()
+                processed += 1
+            except Exception:
+                conn.close()
+                app.logger.exception("Falha ao registrar mensagem recebida da Meta")
+    return {"status": "EVENT_RECEIVED", "processed": processed}, 200
 
 @app.route("/health")
 def health():
