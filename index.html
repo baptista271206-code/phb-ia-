@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% block body %}
+<section class="hero"><div><p class="eyebrow">CENTRAL DE OPERAÇÕES</p><h1>Seu marketing, organizado.</h1><p>Pesquise, planeje, crie, revise e acompanhe seus resultados em um só lugar.</p></div><div class="hero-mark">PHB<br><b>IA</b></div></section>
+<div class="notice"><b>Modo inicial:</b> os números são os dados que você cadastrar. Nenhuma publicação ou venda é rastreada automaticamente.</div>
+<section class="stats">
+<div class="stat"><span>Produtos</span><strong>{{ stats.products }}</strong></div>
+<div class="stat"><span>Rascunhos/conteúdos</span><strong>{{ stats.contents }}</strong></div>
+<div class="stat"><span>Cliques registrados</span><strong>{{ stats.clicks }}</strong></div>
+<div class="stat"><span>Vendas registradas</span><strong>{{ stats.sales }}</strong></div>
+<div class="stat"><span>Comissões registradas</span><strong>R$ {{ '%.2f'|format(stats.commission) }}</strong></div>
+</section>
+<div class="section-head"><h2>Fluxo de trabalho</h2><span>Da ideia ao aprendizado</span></div>
+<section class="steps">
+<div><i>01</i><h3>Pesquisar</h3><p>Defina o público, o produto e o canal.</p></div>
+<div><i>02</i><h3>Planejar</h3><p>Escolha uma abordagem adequada ao público.</p></div>
+<div><i>03</i><h3>Criar</h3><p>Gere um rascunho e revise as informações.</p></div>
+<div><i>04</i><h3>Distribuir</h3><p>Publique manualmente apenas onde for permitido.</p></div>
+<div><i>05</i><h3>Analisar</h3><p>Registre resultados e melhore a campanha.</p></div>
+</section>
+<div class="columns">
+<section class="panel"><div class="section-head"><h2>Seus produtos</h2><a href="/products">Gerenciar →</a></div>
+{% for p in products %}<div class="item"><div><b>{{ p.name }}</b><small>R$ {{ '%.2f'|format(p.price) }} · comissão anunciada: {{ p.commission }}%</small></div><a href="{{ p.link }}" target="_blank" rel="noopener">Abrir link ↗</a></div>{% else %}<p class="muted">Nenhum produto cadastrado.</p>{% endfor %}
+</section>
+<section class="panel"><div class="section-head"><h2>Conteúdos recentes</h2><a href="/content">Criar →</a></div>
+{% for c in contents %}<div class="item"><div><b>{{ c.title }}</b><small>{{ c.channel }} · {{ c.status }}</small></div></div>{% else %}<p class="muted">Seus rascunhos aparecerão aqui.</p>{% endfor %}
+</section></div>
+{% endblock %}

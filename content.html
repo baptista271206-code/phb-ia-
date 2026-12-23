@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block body %}
+<p class="eyebrow">ESTÚDIO DE CONTEÚDO</p><h1>Criar conteúdo</h1><p class="muted">Gere um ponto de partida. Revise fatos, tom e regras do canal antes de usar.</p>
+<section class="panel"><form method="post" class="form-grid">
+<label>Título do rascunho<input name="title" required placeholder="Ex.: Apresentação do curso"></label>
+<label>Produto<select name="product_id" required>{% for p in products %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}</select></label>
+<label>Abordagem<select name="style"><option value="curiosidade">Curiosidade</option><option value="direto">Direta</option><option value="educativo">Educativa</option><option value="conversa">Tom de conversa</option><option value="beneficios">Benefícios e processo</option></select></label>
+<label>Canal pretendido<input name="channel" placeholder="Ex.: Instagram, comunidade, TikTok"></label>
+<label class="wide">Público que você quer alcançar<input name="audience" placeholder="Ex.: iniciantes que pesquisam como funciona o TikTok Shop"></label>
+<div class="wide"><button>Criar rascunho</button></div></form></section>
+{% for c in contents %}<section class="panel"><div class="item"><div><b>{{ c.title }}</b><small>{{ c.channel }} · {{ c.status }} · {{ c.created_at[:16] }}</small></div></div><pre class="copy">{{ c.body }}</pre><form method="post" action="/content/{{ c.id }}/status" class="inline-form"><select name="status"><option {% if c.status=='Rascunho' %}selected{% endif %}>Rascunho</option><option {% if c.status=='Aprovado manualmente' %}selected{% endif %}>Aprovado manualmente</option><option {% if c.status=='Publicado manualmente' %}selected{% endif %}>Publicado manualmente</option><option {% if c.status=='Arquivado' %}selected{% endif %}>Arquivado</option></select><button class="secondary">Atualizar status</button></form></section>{% else %}<section class="panel muted">Ainda não há conteúdos. Crie o primeiro rascunho acima.</section>{% endfor %}
+{% endblock %}

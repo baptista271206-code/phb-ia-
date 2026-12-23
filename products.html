@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block body %}
+<p class="eyebrow">CATÁLOGO</p><h1>Produtos e ofertas</h1><p class="muted">Cadastre as ofertas que você divulga e mantenha os links organizados.</p>
+<section class="panel"><h2>Adicionar produto</h2><form method="post" class="form-grid">
+<label>Nome<input name="name" required placeholder="Ex.: Curso TikTok Shop"></label>
+<label>Preço (R$)<input name="price" type="number" step="0.01" min="0" value="264"></label>
+<label>Comissão anunciada (%)<input name="commission" type="number" step="0.01" min="0" value="60"></label>
+<label class="wide">Link de afiliado<input name="link" type="url" required placeholder="https://..."></label>
+<div class="wide"><button>Salvar produto</button></div></form></section>
+<section class="panel"><h2>Ofertas cadastradas</h2>
+{% for p in products %}<div class="item"><div><b>{{ p.name }}</b><small>R$ {{ '%.2f'|format(p.price) }} · {{ p.commission }}% · {{ p.created_at[:10] }}</small><small class="url">{{ p.link }}</small></div><a href="{{ p.link }}" target="_blank" rel="noopener">Abrir ↗</a></div>{% else %}<p class="muted">Nenhum produto.</p>{% endfor %}</section>
+{% endblock %}
