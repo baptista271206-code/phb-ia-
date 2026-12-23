@@ -413,7 +413,8 @@ def prospecting():
     conn.close()
     return render_template(
         "prospecting.html", prospects=rows, runs=runs, conversations=conversations, counts=counts,
-        search_ready=bool(os.environ.get("TAVILY_API_KEY", "").strip()),
+        search_ready=True,
+        search_mode=("Chave própria" if os.environ.get("TAVILY_API_KEY", "").strip() else "Busca compartilhada"),
         ai_ready=bool(os.environ.get("OPENAI_API_KEY", "").strip())
     )
 
