@@ -442,10 +442,14 @@ def prospecting_search():
     if not topic:
         flash("Informe um tema para pesquisar.", "error")
         return redirect(url_for("prospecting"))
+    # Pesquisa apenas resultados publicamente indexados. Reddit foi removido
+    # deste fluxo comercial até existir autorização expressa da plataforma.
     queries = [
-        'site:reddit.com "' + topic + '" (como começar OR dúvida OR afiliado)',
+        'site:facebook.com/groups "' + topic + '" (dúvida OR como começar OR afiliado)',
+        'site:facebook.com "' + topic + '" (grupo OR comunidade OR afiliados) Brasil',
         'site:youtube.com "' + topic + '" (como funciona OR iniciantes OR dúvidas)',
-        '"' + topic + '" (grupo OR comunidade OR afiliados) Brasil'
+        'site:instagram.com "' + topic + '" (TikTok Shop OR afiliados OR loja)',
+        '"' + topic + '" (comunidade OR dúvidas OR afiliados) Brasil'
     ]
     conn = db()
     added = 0
