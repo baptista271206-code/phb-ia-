@@ -4,7 +4,7 @@
   <div><p class="eyebrow">PROSPECÇÃO E INTELIGÊNCIA COMERCIAL</p><h1>PHB Conexões</h1>
   <p class="muted">Pesquisa discussões públicas, identifica dúvidas relacionadas ao TikTok Shop e ajuda a preparar respostas adaptadas ao contexto.</p></div>
 </section>
-<div class="notice"><b>Modo responsável:</b> a pesquisa encontra páginas e discussões públicas, não coleta perfis privados nem dispara mensagens. A IA gera sugestões para conversas iniciadas pela pessoa ou autorizadas pelo canal. Você revisa e envia manualmente.</div>
+<div class="notice"><b>Modo responsável:</b> a pesquisa encontra páginas e discussões públicas, não coleta perfis privados nem dispara mensagens. A IA gera sugestões para conversas autorizadas. O envio individual pelo Telegram fica na área própria e exige destino autorizado e aprovação manual.</div>
 <section class="stats compact">
   <div class="stat"><span>Resultados guardados</span><strong>{{ counts.prospects }}</strong></div>
   <div class="stat"><span>Possível intenção de aprendizado</span><strong>{{ counts.high_intent }}</strong></div>
@@ -15,6 +15,7 @@
   <div class="item"><div><b>IA conversacional (OpenAI)</b><small>Interpreta a mensagem recebida e prepara uma resposta contextualizada.</small></div><span class="pill">{% if ai_ready %}Configurado{% else %}Falta chave{% endif %}</span></div>
   {% if not search_ready or not ai_ready %}<p class="muted">Para ativar a inteligência conversacional, adicione <b>OPENAI_API_KEY</b> nas variáveis de ambiente do serviço PHB IA no Render. A pesquisa pode começar em modo compartilhado; adicione <b>TAVILY_API_KEY</b> para ter uma cota própria. Nunca coloque essas chaves no código ou nesta conversa. Opcional: defina OPENAI_MODEL.</p>{% endif %}
 </section>
+<section class="panel"><h2>Envio pelo Telegram</h2><p class="muted">O módulo de envio individual está disponível. Cadastre seu bot e um destino autorizado antes de enviar qualquer mensagem.</p><p><a href="/telegram">Abrir PHB Telegram →</a></p></section>
 <section class="panel"><h2>1. Pesquisar oportunidades</h2>
   <form method="post" action="{{ url_for('prospecting_search') }}" class="form-grid">
     <label class="wide">Assunto para pesquisar<input name="topic" maxlength="180" value="TikTok Shop afiliados para iniciantes" required></label>
