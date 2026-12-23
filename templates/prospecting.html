@@ -1,0 +1,44 @@
+{% extends "base.html" %}{% block body %}
+<section class="prospecting-hero">
+  <img src="{{ url_for('static', filename='mascote-phb.webp') }}" alt="Shopinho, mascote dourado da PHB IA">
+  <div><p class="eyebrow">PROSPECÇÃO E INTELIGÊNCIA COMERCIAL</p><h1>PHB Conexões</h1>
+  <p class="muted">Pesquisa discussões públicas, identifica dúvidas relacionadas ao TikTok Shop e ajuda a preparar respostas adaptadas ao contexto.</p></div>
+</section>
+<div class="notice"><b>Modo responsável:</b> a pesquisa encontra páginas e discussões públicas, não coleta perfis privados nem dispara mensagens. A IA gera sugestões para conversas iniciadas pela pessoa ou autorizadas pelo canal. Você revisa e envia manualmente.</div>
+<section class="stats compact">
+  <div class="stat"><span>Resultados guardados</span><strong>{{ counts.prospects }}</strong></div>
+  <div class="stat"><span>Possível intenção de aprendizado</span><strong>{{ counts.high_intent }}</strong></div>
+  <div class="stat"><span>Respostas analisadas</span><strong>{{ counts.conversations }}</strong></div>
+</section>
+<section class="panel"><h2>Conexões disponíveis</h2>
+  <div class="item"><div><b>Pesquisa pública (Tavily)</b><small>Busca páginas indexadas, incluindo discussões públicas. Não acessa mensagens privadas.</small></div><span class="pill">{% if search_ready %}Configurado{% else %}Falta chave{% endif %}</span></div>
+  <div class="item"><div><b>IA conversacional (OpenAI)</b><small>Interpreta a mensagem recebida e prepara uma resposta contextualizada.</small></div><span class="pill">{% if ai_ready %}Configurado{% else %}Falta chave{% endif %}</span></div>
+  {% if not search_ready or not ai_ready %}<p class="muted">Para ativar as funções reais, adicione <b>TAVILY_API_KEY</b> e <b>OPENAI_API_KEY</b> nas variáveis de ambiente do serviço PHB IA no Render. Nunca coloque essas chaves no código ou nesta conversa. Opcional: defina OPENAI_MODEL.</p>{% endif %}
+</section>
+<section class="panel"><h2>1. Pesquisar oportunidades</h2>
+  <form method="post" action="{{ url_for('prospecting_search') }}" class="form-grid">
+    <label class="wide">Assunto para pesquisar<input name="topic" maxlength="180" value="TikTok Shop afiliados para iniciantes" required></label>
+    <div class="wide"><button type="submit" {% if not search_ready %}disabled{% endif %}>Executar pesquisa pública</button></div>
+  </form>
+  <p class="muted">A pesquisa prioriza Reddit, YouTube e páginas públicas na web. TikTok e Instagram não são varridos por dentro sem integração oficial e autorização.</p>
+</section>
+<section class="panel"><h2>2. Oportunidades encontradas</h2>
+  {% for p in prospects %}<div class="item prospect-row"><div class="prospect-main"><b>{{ p.title }}</b><small>{{ p.platform }} · Sinal: {{ p.intent }} · Pontuação orientativa: {{ p.score }}/10</small><small>{{ p.snippet }}</small><small><a href="{{ p.url }}" target="_blank" rel="noopener noreferrer">Abrir discussão pública ↗</a></small>
+    <form method="post" action="{{ url_for('prospect_status', item_id=p.id) }}" class="inline-form"><select name="status">{% for status in ["Para revisar", "Interessado", "Conversa iniciada", "Descartado"] %}<option value="{{ status }}" {% if p.status == status %}selected{% endif %}>{{ status }}</option>{% endfor %}</select><button class="secondary" type="submit">Salvar</button></form>
+  </div></div>{% else %}<p class="muted">Nenhum resultado ainda. Configure a busca e execute a primeira pesquisa.</p>{% endfor %}
+</section>
+<section class="panel"><h2>3. Inteligência de conversa</h2><p class="muted">Cole uma mensagem que você recebeu em uma conversa autorizada. A IA considera o contexto e sugere a próxima resposta.</p>
+  <form method="post" action="{{ url_for('prospecting_reply') }}" class="form-grid">
+    <label>Canal<select name="channel"><option>Instagram — conversa iniciada pela pessoa</option><option>TikTok — conversa autorizada</option><option>Facebook — conversa iniciada pela pessoa</option><option>Outro canal autorizado</option></select></label>
+    <label>Contexto opcional<input name="context" maxlength="1000" placeholder="Ex.: a pessoa está começando no TikTok Shop"></label>
+    <label class="wide">Mensagem recebida<textarea name="inbound" rows="4" maxlength="3000" placeholder="Cole aqui a mensagem recebida..." required></textarea></label>
+    <div class="wide"><button type="submit" {% if not ai_ready %}disabled{% endif %}>Analisar e sugerir resposta</button></div>
+  </form>
+</section>
+<section class="panel"><h2>4. Histórico de respostas sugeridas</h2>
+  {% for c in conversations %}<div class="item"><div><b>{{ c.channel }}</b><small>Recebida: {{ c.inbound }}</small><small><b>Sugestão PHB:</b> {{ c.reply }}</small><small>{{ c.created_at }}</small></div></div>{% else %}<p class="muted">As análises de conversa aparecerão aqui.</p>{% endfor %}
+</section>
+<section class="panel"><h2>Últimas pesquisas</h2>
+  {% for r in runs %}<div class="item"><div><b>{{ r.topic }}</b><small>{{ r.status }} · {{ r.result_count }} resultados processados · {{ r.created_at }}</small></div></div>{% else %}<p class="muted">Nenhuma pesquisa executada.</p>{% endfor %}
+</section>
+{% endblock %}
