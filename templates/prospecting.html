@@ -2,7 +2,7 @@
 <section class="prospecting-hero">
   <img src="{{ url_for('static', filename='mascote-phb.svg') }}" alt="Shopinho, mascote dourado da PHB IA">
   <div><p class="eyebrow">PROSPECÇÃO E INTELIGÊNCIA COMERCIAL</p><h1>PHB Conexões</h1>
-  <p class="muted">Pesquisa discussões públicas, identifica dúvidas relacionadas ao TikTok Shop e ajuda a preparar respostas adaptadas ao contexto.</p></div>
+  <p class="muted">Pesquisa páginas públicas indexadas em Facebook, YouTube, Instagram e na web, identifica dúvidas sobre TikTok Shop e ajuda a preparar respostas.</p></div>
 </section>
 <div class="notice"><b>Modo responsável:</b> a pesquisa encontra páginas e discussões públicas, não coleta perfis privados nem dispara mensagens. A IA gera sugestões para conversas autorizadas. O envio individual pelo Telegram fica na área própria e exige destino autorizado e aprovação manual.</div>
 <section class="stats compact">
@@ -15,13 +15,13 @@
   <div class="item"><div><b>IA conversacional (OpenAI)</b><small>Interpreta a mensagem recebida e prepara uma resposta contextualizada.</small></div><span class="pill">{% if ai_ready %}Configurado{% else %}Falta chave{% endif %}</span></div>
   {% if not search_ready or not ai_ready %}<p class="muted">Para ativar a inteligência conversacional, adicione <b>OPENAI_API_KEY</b> nas variáveis de ambiente do serviço PHB IA no Render. A pesquisa pode começar em modo compartilhado; adicione <b>TAVILY_API_KEY</b> para ter uma cota própria. Nunca coloque essas chaves no código ou nesta conversa. Opcional: defina OPENAI_MODEL.</p>{% endif %}
 </section>
-<section class="panel"><h2>Envio pelo Telegram</h2><p class="muted">O módulo de envio individual está disponível. Cadastre seu bot e um destino autorizado antes de enviar qualquer mensagem.</p><p><a href="/telegram">Abrir PHB Telegram →</a></p></section>
+
 <section class="panel"><h2>1. Pesquisar oportunidades</h2>
   <form method="post" action="{{ url_for('prospecting_search') }}" class="form-grid">
     <label class="wide">Assunto para pesquisar<input name="topic" maxlength="180" value="TikTok Shop afiliados para iniciantes" required></label>
     <div class="wide"><button type="submit" {% if not search_ready %}disabled{% endif %}>Executar pesquisa pública</button></div>
   </form>
-  <p class="muted">A pesquisa prioriza Reddit, YouTube e páginas públicas na web. TikTok e Instagram não são varridos por dentro sem integração oficial e autorização.</p>
+  <p class="muted">A pesquisa procura páginas públicas indexadas do Facebook, YouTube e Instagram, além da web. Não entra em grupos fechados nem acessa mensagens privadas. Reddit fica fora da busca comercial automatizada até haver autorização expressa da plataforma.</p>
 </section>
 <section class="panel"><h2>2. Oportunidades encontradas</h2>
   {% for p in prospects %}<div class="item prospect-row"><div class="prospect-main"><b>{{ p.title }}</b><small>{{ p.platform }} · Sinal: {{ p.intent }} · Pontuação orientativa: {{ p.score }}/10</small><small>{{ p.snippet }}</small><small><a href="{{ p.url }}" target="_blank" rel="noopener noreferrer">Abrir discussão pública ↗</a></small>
