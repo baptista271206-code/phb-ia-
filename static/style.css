@@ -52,3 +52,23 @@ button:hover{filter:brightness(1.07);transform:translateY(-1px)}button.secondary
 .views-features{margin-top:25px;text-align:left}.views-features .panel{min-height:185px}.views-icon{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:12px;background:rgba(157,132,255,.14);color:#cbbcff;font-size:22px}
 .views-audience{margin:24px 0;padding:28px}.views-audience h2{font-size:25px}.views-audience p:not(.eyebrow){max-width:780px;line-height:1.75}
 @media(max-width:700px){.training-hero{align-items:flex-start}.views-art{width:150px;height:150px;flex-basis:150px;transform:scale(.72);transform-origin:top right;margin-left:-25px;margin-bottom:-35px}.views-features{grid-template-columns:1fr}}
+
+
+/* Ethical conversion improvements for product pages */
+.views-hook{font-size:13px!important;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#a9eaf4;margin:0 0 12px}
+.views-checks{list-style:none;padding:0;margin:18px 0 4px;display:grid;gap:9px;color:#dce5f4;font-size:14px}
+.views-checks li:before{content:"✓";display:inline-grid;place-items:center;width:21px;height:21px;margin-right:9px;border-radius:50%;background:rgba(114,216,238,.13);color:#8ce6f1;font-weight:900}
+.views-main-cta{padding:15px 22px;font-size:15px;box-shadow:0 9px 28px rgba(114,216,238,.2)}
+.views-main-cta:hover{box-shadow:0 12px 34px rgba(114,216,238,.3)}
+.cta-reassurance{font-size:12px!important;color:#aebbd0;margin:10px 0 0}
+.views-section-lead{color:var(--muted);font-size:14px}
+.views-journey{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0}
+.views-journey>div{padding:20px;border:1px solid rgba(164,143,255,.2);border-radius:15px;background:linear-gradient(145deg,rgba(35,34,61,.72),rgba(15,24,39,.8))}
+.views-journey span{display:block;color:#a9eaf4;font-size:12px;font-weight:900;letter-spacing:2px;margin-bottom:10px}
+.views-journey b{font-size:15px}.views-journey p{font-size:13px;line-height:1.65;color:var(--muted);margin:8px 0 0}
+.views-faq{max-width:850px;margin:34px auto}
+.views-faq h2{font-size:24px;margin-bottom:14px}
+.views-faq details{padding:15px 17px;margin:9px 0;border:1px solid var(--line);border-radius:12px;background:rgba(17,24,39,.7)}
+.views-faq summary{cursor:pointer;font-weight:700;color:#e7edf7}
+.views-faq details p{color:var(--muted);font-size:13px;line-height:1.7;margin:12px 0 0}
+@media(max-width:700px){.views-journey{grid-template-columns:1fr}.views-main-cta{width:100%}}
