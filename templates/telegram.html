@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% block body %}
+<section class="prospecting-hero"><img src="{{ url_for('static', filename='mascote-phb.svg') }}" alt="Mascote PHB"><div><p class="eyebrow">ENVIO AUTORIZADO</p><h1>PHB Telegram</h1><p class="muted">Envio individual, com destino autorizado e aprovação humana obrigatória.</p></div></section>
+<div class="notice"><b>Importante:</b> o bot não pode iniciar conversa com desconhecidos. A pessoa precisa iniciar o bot primeiro, ou um administrador precisa adicionar o bot a um grupo e autorizar a participação. Não use IDs encontrados em pesquisas públicas para enviar mensagens não solicitadas.</div>
+<section class="panel"><h2>1. Conectar o bot</h2>
+<p class="muted">{% if bot_configured %}Token detectado no ambiente do servidor. Faça o teste abaixo.{% else %}Ainda falta configurar o token do bot no Render.{% endif %}</p>
+<ol><li>No Telegram, abra <b>@BotFather</b> e crie um bot com <code>/newbot</code>.</li><li>Copie o token e salve no Render como variável <code>TELEGRAM_BOT_TOKEN</code>. Nunca cole o token aqui ou no código.</li><li>Abra o bot no Telegram e toque em Start; para grupos, adicione-o e confira as permissões e regras.</li></ol>
+<form method="post"><input type="hidden" name="action" value="test"><button type="submit" {% if not bot_configured %}disabled{% endif %}>Testar conexão com Telegram</button></form>
+</section>
+<section class="panel"><h2>2. Cadastrar destino autorizado</h2>
+<p class="muted">Use seu próprio chat de teste primeiro. Para um contato de outra pessoa, confirme que ela iniciou a conversa e aceitou receber mensagens. Para grupo, confirme autorização dos administradores e regras.</p>
+<form method="post" class="form-grid"><input type="hidden" name="action" value="add">
+<label>Chat ID<input name="chat_id" maxlength="80" placeholder="Ex.: 123456789 ou -100..." required></label>
+<label>Identificação<input name="label" maxlength="100" placeholder="Meu chat de teste" required></label>
+<label class="wide">Como a autorização foi obtida?<textarea name="consent_note" maxlength="500" rows="2" placeholder="Ex.: iniciei o bot e autorizei mensagens de teste" required></textarea></label>
+<label class="wide"><span><input type="checkbox" name="consent" value="yes" required> Confirmo que este destino autorizou o contato e que o uso respeita as regras do Telegram.</span></label>
+<div class="wide"><button type="submit">Salvar destino autorizado</button></div></form>
+</section>
+<section class="panel"><h2>3. Enviar uma mensagem</h2>
+{% if destinations %}<form method="post" class="form-grid"><input type="hidden" name="action" value="send">
+<label class="wide">Destino autorizado<select name="destination_id" required>{% for d in destinations %}<option value="{{ d.id }}">{{ d.label }} · {{ d.chat_id }}</option>{% endfor %}</select></label>
+<label class="wide">Mensagem<textarea name="message" rows="5" maxlength="4000" placeholder="Escreva ou cole a resposta revisada..." required></textarea></label>
+<label class="wide"><span><input type="checkbox" name="approve" value="yes" required> Revisei o texto e aprovo o envio desta única mensagem para este destino.</span></label>
+<div class="wide"><button type="submit">Enviar mensagem agora</button></div></form>
+{% else %}<p class="muted">Cadastre primeiro um destino autorizado.</p>{% endif %}
+</section>
+<section class="panel"><h2>Destinos ativos</h2>
+{% for d in destinations %}<div class="item"><div><b>{{ d.label }}</b><small>Chat ID: {{ d.chat_id }} · Autorização: {{ d.consent_note }}</small></div><form method="post"><input type="hidden" name="action" value="remove"><input type="hidden" name="destination_id" value="{{ d.id }}"><button class="secondary" type="submit">Desativar</button></form></div>{% else %}<p class="muted">Nenhum destino autorizado cadastrado.</p>{% endfor %}
+</section>
+<section class="panel"><h2>Histórico de envios</h2>
+{% for m in history %}<div class="item"><div><b>{{ m.label or "Destino removido" }} · {{ m.status }}</b><small>{{ m.message }}</small><small>{{ m.created_at }}{% if m.error %} · {{ m.error }}{% endif %}</small></div></div>{% else %}<p class="muted">Nenhuma mensagem enviada.</p>{% endfor %}
+</section>{% endblock %}
