@@ -1,7 +1,13 @@
 {% extends "base.html" %}{% block body %}
 <p class="eyebrow">DESEMPENHO</p><h1>Resultados</h1><p class="muted">Registre manualmente os dados que encontrar nos painéis das plataformas.</p>
 <section class="stats compact"><div class="stat"><span>Cliques</span><strong>{{ stats.clicks }}</strong></div><div class="stat"><span>Vendas</span><strong>{{ stats.sales }}</strong></div><div class="stat"><span>Comissões</span><strong>R$ {{ '%.2f'|format(stats.commission) }}</strong></div></section>
-<section class="panel"><h2>Novo registro</h2><form method="post" class="form-grid">
+<section class="panel"><h2>Integração Cakto</h2>
+<p class="muted">Endereço para cadastrar em Cakto → Integrações → Webhooks. Selecione o evento <b>purchase_approved</b> e também <b>refund</b> e <b>chargeback</b> para atualizar o painel quando houver estorno ou contestação.</p>
+<p><code>https://phb-ia.onrender.com/webhooks/cakto</code></p>
+<p class="muted">As vendas recebidas automaticamente aparecem abaixo. A chave secreta deve ser configurada como CAKTO_WEBHOOK_SECRET nas variáveis do Render.</p></section>
+<section class="panel"><h2>Vendas recebidas da Cakto</h2>
+{% for o in cakto_orders %}<div class="item"><div><b>{{ o.product_name or 'Venda Cakto' }} · {{ o.status }}</b><small>Pedido {{ o.order_id }} · {{ o.created_at[:16] }}</small></div><strong>R$ {{ '%.2f'|format(o.commission) }}</strong></div>{% else %}<p class="muted">Nenhuma notificação recebida ainda.</p>{% endfor %}</section>
+<section class="panel"><h2>Novo registro manual</h2><form method="post" class="form-grid">
 <label>Cliques<input name="clicks" type="number" min="0" value="0" required></label><label>Vendas aprovadas<input name="sales" type="number" min="0" value="0" required></label><label>Comissão recebida/confirmada (R$)<input name="commission" type="number" step="0.01" min="0" value="0" required></label><label>Observação<input name="note" placeholder="Período, campanha ou origem"></label><div class="wide"><button>Registrar</button></div></form></section>
 <section class="panel"><h2>Histórico</h2>{% for m in metrics %}<div class="item"><div><b>{{ m.sales }} venda(s) · {{ m.clicks }} clique(s)</b><small>{{ m.note or 'Sem observação' }} · {{ m.created_at[:16] }}</small></div><strong>R$ {{ '%.2f'|format(m.commission) }}</strong></div>{% else %}<p class="muted">Nenhum resultado registrado.</p>{% endfor %}</section>
 {% endblock %}
