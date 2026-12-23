@@ -102,6 +102,18 @@ def init_db():
         decision TEXT DEFAULT 'Aguardando revisão',
         created_at TEXT NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS opportunity_assessments (
+        opportunity_id INTEGER PRIMARY KEY,
+        relevance INTEGER NOT NULL DEFAULT 0,
+        questions INTEGER NOT NULL DEFAULT 0,
+        activity INTEGER NOT NULL DEFAULT 0,
+        promotion_allowed TEXT NOT NULL DEFAULT 'incerto',
+        risk_signal TEXT NOT NULL DEFAULT 'nenhum',
+        score INTEGER NOT NULL DEFAULT 0,
+        recommendation TEXT NOT NULL DEFAULT 'Pendente',
+        rationale TEXT DEFAULT '',
+        assessed_at TEXT NOT NULL
+    );
     CREATE TABLE IF NOT EXISTS opportunities (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         title TEXT NOT NULL,
