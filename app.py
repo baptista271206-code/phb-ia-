@@ -3,6 +3,9 @@ import sqlite3
 import hashlib
 import hmac
 import time
+import json
+import urllib.request
+import urllib.error
 from urllib.parse import quote_plus
 from datetime import datetime
 from flask import Flask, render_template, request, redirect, url_for, flash
@@ -113,6 +116,32 @@ def init_db():
         recommendation TEXT NOT NULL DEFAULT 'Pendente',
         rationale TEXT DEFAULT '',
         assessed_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS research_runs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        topic TEXT NOT NULL,
+        result_count INTEGER DEFAULT 0,
+        status TEXT NOT NULL,
+        created_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS prospects (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        title TEXT NOT NULL,
+        platform TEXT DEFAULT '',
+        url TEXT NOT NULL UNIQUE,
+        snippet TEXT DEFAULT '',
+        intent TEXT DEFAULT '',
+        score INTEGER DEFAULT 0,
+        status TEXT DEFAULT 'Para revisar',
+        created_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS conversations (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        channel TEXT DEFAULT '',
+        context TEXT DEFAULT '',
+        inbound TEXT NOT NULL,
+        reply TEXT NOT NULL,
+        created_at TEXT NOT NULL
     );
     CREATE TABLE IF NOT EXISTS opportunities (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -248,6 +277,191 @@ def results():
     cakto_rows = conn.execute("SELECT * FROM cakto_orders ORDER BY created_at DESC LIMIT 20").fetchall()
     conn.close()
     return render_template("results.html", metrics=rows, cakto_orders=cakto_rows, stats=totals())
+
+
+def _classify_public_result(title, snippet):
+    text = (str(title) + " " + str(snippet)).lower()
+    risk_terms = ["golpe", "fraude", "pirâmide", "renda garantida", "dinheiro fácil", "esquema ilegal"]
+    if any(term in text for term in risk_terms):
+        return "Sinal de risco — revisar", 0
+    intent_terms = ["como começar", "como funciona", "dúvida", "alguém sabe", "vale a pena",
+                    "afiliado", "afiliados", "tiktok shop", "comissão", "curso", "não sei"]
+    questions = ["como ", "alguém", "dúvida", "vale a pena", "?", "não sei"]
+    score = sum(1 for term in intent_terms if term in text)
+    if any(term in text for term in questions):
+        score += 2
+    if score >= 5:
+        label = "Intenção de aprendizado provável"
+    elif score >= 2:
+        label = "Interesse relacionado"
+    else:
+        label = "Relevância baixa"
+    return label, min(score, 10)
+
+
+def _tavily_search(query):
+    api_key = os.environ.get("TAVILY_API_KEY", "").strip()
+    if not api_key:
+        raise RuntimeError("Falta configurar TAVILY_API_KEY no Render.")
+    payload = {
+        "api_key": api_key,
+        "query": query,
+        "topic": "general",
+        "search_depth": "basic",
+        "max_results": 8,
+        "include_answer": False,
+        "include_raw_content": False
+    }
+    req = urllib.request.Request(
+        "https://api.tavily.com/search",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json", "Accept": "application/json"},
+        method="POST"
+    )
+    with urllib.request.urlopen(req, timeout=25) as response:
+        data = json.loads(response.read().decode("utf-8"))
+    return data.get("results", [])
+
+
+def _adaptive_reply(context, inbound):
+    api_key = os.environ.get("OPENAI_API_KEY", "").strip()
+    if not api_key:
+        raise RuntimeError("Falta configurar OPENAI_API_KEY para ativar a análise conversacional.")
+    model = os.environ.get("OPENAI_MODEL", "gpt-4.1-mini").strip()
+    prompt = (
+        "Você é o assistente de relacionamento da PHB IA, que divulga como afiliado um treinamento "
+        "sobre TikTok Shop. Responda em português brasileiro, com naturalidade e sem pressão. "
+        "Entenda a intenção, responda primeiro à dúvida concreta, faça no máximo uma pergunta útil "
+        "e adapte a linguagem ao nível de conhecimento da pessoa. Não prometa renda, vendas ou resultados; "
+        "não invente detalhes do curso; não use falsa urgência, depoimentos ou escassez. "
+        "Não apresente o link nem o curso se a pessoa não demonstrar interesse ou se não for pertinente. "
+        "Se houver interesse explícito, você pode sugerir que ela veja os detalhes do treinamento, "
+        "avisando que o remetente pode receber comissão pelo link. Se a pessoa recusar ou pedir para parar, "
+        "encerre com respeito. Gere somente a resposta sugerida, sem análise interna."
+    )
+    body = {
+        "model": model,
+        "messages": [
+            {"role": "system", "content": prompt},
+            {"role": "user", "content": "Contexto opcional: " + (context or "Sem contexto adicional.") +
+             "\\nMensagem recebida: " + inbound}
+        ],
+        "temperature": 0.5,
+        "max_tokens": 260
+    }
+    req = urllib.request.Request(
+        "https://api.openai.com/v1/chat/completions",
+        data=json.dumps(body).encode("utf-8"),
+        headers={"Content-Type": "application/json", "Authorization": "Bearer " + api_key},
+        method="POST"
+    )
+    with urllib.request.urlopen(req, timeout=30) as response:
+        data = json.loads(response.read().decode("utf-8"))
+    return data["choices"][0]["message"]["content"].strip()
+
+
+@app.route("/prospecting")
+def prospecting():
+    conn = db()
+    rows = conn.execute("SELECT * FROM prospects ORDER BY id DESC LIMIT 40").fetchall()
+    runs = conn.execute("SELECT * FROM research_runs ORDER BY id DESC LIMIT 10").fetchall()
+    conversations = conn.execute("SELECT * FROM conversations ORDER BY id DESC LIMIT 10").fetchall()
+    counts = {
+        "prospects": conn.execute("SELECT COUNT(*) n FROM prospects").fetchone()["n"],
+        "high_intent": conn.execute("SELECT COUNT(*) n FROM prospects WHERE score >= 5 AND status != 'Descartado'").fetchone()["n"],
+        "conversations": conn.execute("SELECT COUNT(*) n FROM conversations").fetchone()["n"]
+    }
+    conn.close()
+    return render_template(
+        "prospecting.html", prospects=rows, runs=runs, conversations=conversations, counts=counts,
+        search_ready=bool(os.environ.get("TAVILY_API_KEY", "").strip()),
+        ai_ready=bool(os.environ.get("OPENAI_API_KEY", "").strip())
+    )
+
+
+@app.route("/prospecting/search", methods=["POST"])
+def prospecting_search():
+    topic = request.form.get("topic", "TikTok Shop afiliados para iniciantes").strip()[:180]
+    if not topic:
+        flash("Informe um tema para pesquisar.", "error")
+        return redirect(url_for("prospecting"))
+    queries = [
+        'site:reddit.com "' + topic + '" (como começar OR dúvida OR afiliado)',
+        'site:youtube.com "' + topic + '" (como funciona OR iniciantes OR dúvidas)',
+        '"' + topic + '" (grupo OR comunidade OR afiliados) Brasil'
+    ]
+    conn = db()
+    added = 0
+    try:
+        for query in queries:
+            for item in _tavily_search(query):
+                title = str(item.get("title") or "Discussão pública")[:240]
+                url = str(item.get("url") or "").strip()
+                snippet = str(item.get("content") or "")[:1200]
+                if not url.startswith("https://"):
+                    continue
+                host = url.split("/")[2].lower() if len(url.split("/")) > 2 else "Web"
+                platform = "Reddit" if "reddit.com" in host else ("YouTube" if "youtube.com" in host else ("Facebook" if "facebook.com" in host else "Web"))
+                intent, score = _classify_public_result(title, snippet)
+                conn.execute(
+                    """INSERT INTO prospects(title,platform,url,snippet,intent,score,status,created_at)
+                    VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(url) DO NOTHING""",
+                    (title, platform, url, snippet, intent, score, "Para revisar",
+                     datetime.now().isoformat(timespec="seconds"))
+                )
+                added += 1
+        conn.execute(
+            "INSERT INTO research_runs(topic,result_count,status,created_at) VALUES(?,?,?,?)",
+            (topic, added, "Concluída" if added else "Sem resultados novos", datetime.now().isoformat(timespec="seconds"))
+        )
+        conn.commit()
+        flash(f"Pesquisa concluída. {added} resultados foram processados; duplicados podem não ter sido adicionados.", "success")
+    except Exception as exc:
+        conn.execute(
+            "INSERT INTO research_runs(topic,result_count,status,created_at) VALUES(?,?,?,?)",
+            (topic, added, "Falhou: " + str(exc)[:180], datetime.now().isoformat(timespec="seconds"))
+        )
+        conn.commit()
+        flash("A pesquisa não foi concluída: " + str(exc), "error")
+    conn.close()
+    return redirect(url_for("prospecting"))
+
+
+@app.route("/prospecting/reply", methods=["POST"])
+def prospecting_reply():
+    inbound = request.form.get("inbound", "").strip()[:3000]
+    context = request.form.get("context", "").strip()[:1000]
+    channel = request.form.get("channel", "Conversa autorizada").strip()[:80]
+    if not inbound:
+        flash("Cole uma mensagem recebida para a IA analisar.", "error")
+        return redirect(url_for("prospecting"))
+    try:
+        reply = _adaptive_reply(context, inbound)
+        conn = db()
+        conn.execute(
+            "INSERT INTO conversations(channel,context,inbound,reply,created_at) VALUES(?,?,?,?,?)",
+            (channel, context, inbound, reply, datetime.now().isoformat(timespec="seconds"))
+        )
+        conn.commit()
+        conn.close()
+        flash("Resposta sugerida pela IA e salva no histórico. Ela não foi enviada.", "success")
+    except Exception as exc:
+        flash("Não foi possível gerar a resposta: " + str(exc), "error")
+    return redirect(url_for("prospecting"))
+
+
+@app.route("/prospects/<int:item_id>/status", methods=["POST"])
+def prospect_status(item_id):
+    status = request.form.get("status", "Para revisar")
+    if status not in ["Para revisar", "Interessado", "Descartado", "Conversa iniciada"]:
+        status = "Para revisar"
+    conn = db()
+    conn.execute("UPDATE prospects SET status=? WHERE id=?", (status, item_id))
+    conn.commit()
+    conn.close()
+    flash("Status atualizado.", "success")
+    return redirect(url_for("prospecting"))
+
 
 @app.route("/radar", methods=["GET", "POST"])
 def radar():
