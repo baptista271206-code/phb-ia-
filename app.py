@@ -267,7 +267,10 @@ def radar():
         {"name": "YouTube", "url": "https://www.youtube.com/results?search_query=" + encoded, "description": "Vídeos, comentários e temas recorrentes"},
         {"name": "TikTok", "url": "https://www.tiktok.com/search?q=" + encoded, "description": "Conteúdos públicos relacionados ao tema"}
     ]
-    opportunities = conn.execute("SELECT * FROM opportunities ORDER BY id DESC LIMIT 50").fetchall()
+    opportunities = conn.execute("""SELECT o.*, a.relevance, a.questions, a.activity,
+        a.promotion_allowed, a.risk_signal, a.score, a.recommendation, a.rationale
+        FROM opportunities o LEFT JOIN opportunity_assessments a ON a.opportunity_id=o.id
+        ORDER BY o.id DESC LIMIT 50""").fetchall()
     conn.close()
     return render_template("radar.html", topic=topic, audience=audience, searches=searches, opportunities=opportunities)
 
@@ -283,6 +286,62 @@ def opportunity_status(item_id):
     conn.commit()
     conn.close()
     flash("Status da oportunidade atualizado.", "success")
+    return redirect(url_for("radar"))
+
+
+@app.route("/opportunities/<int:item_id>/evaluate", methods=["POST"])
+def evaluate_opportunity(item_id):
+    def bounded_int(field, maximum):
+        try:
+            return max(0, min(maximum, int(request.form.get(field, "0"))))
+        except (TypeError, ValueError):
+            return 0
+
+    relevance = bounded_int("relevance", 3)
+    questions = bounded_int("questions", 3)
+    activity = bounded_int("activity", 2)
+    promotion_allowed = request.form.get("promotion_allowed", "incerto")
+    risk_signal = request.form.get("risk_signal", "nenhum")
+    if promotion_allowed not in ["sim", "nao", "incerto"]:
+        promotion_allowed = "incerto"
+    if risk_signal not in ["nenhum", "golpe", "odio_violencia", "ilegal_exploracao", "outro"]:
+        risk_signal = "outro"
+
+    score = relevance + questions + activity + (2 if promotion_allowed == "sim" else 0)
+    if promotion_allowed != "sim" or risk_signal != "nenhum":
+        recommendation = "Descartar / não divulgar"
+        rationale = "Bloqueio: divulgação não confirmada como permitida ou sinal de risco identificado."
+    elif score >= 8:
+        recommendation = "Candidata à revisão humana"
+        rationale = "Boa compatibilidade inicial. Revise as regras completas e aprove manualmente antes de qualquer participação."
+    elif score >= 5:
+        recommendation = "Observar / pesquisar mais"
+        rationale = "Há sinais parciais de relevância; reúna mais contexto antes de decidir."
+    else:
+        recommendation = "Baixa prioridade"
+        rationale = "Poucos sinais de compatibilidade neste momento."
+
+    conn = db()
+    exists = conn.execute("SELECT id FROM opportunities WHERE id=?", (item_id,)).fetchone()
+    if not exists:
+        conn.close()
+        flash("Oportunidade não encontrada.", "error")
+        return redirect(url_for("radar"))
+    conn.execute(
+        """INSERT INTO opportunity_assessments
+        (opportunity_id,relevance,questions,activity,promotion_allowed,risk_signal,score,recommendation,rationale,assessed_at)
+        VALUES(?,?,?,?,?,?,?,?,?,?)
+        ON CONFLICT(opportunity_id) DO UPDATE SET
+        relevance=excluded.relevance,questions=excluded.questions,activity=excluded.activity,
+        promotion_allowed=excluded.promotion_allowed,risk_signal=excluded.risk_signal,
+        score=excluded.score,recommendation=excluded.recommendation,
+        rationale=excluded.rationale,assessed_at=excluded.assessed_at""",
+        (item_id,relevance,questions,activity,promotion_allowed,risk_signal,score,recommendation,rationale,
+         datetime.now().isoformat(timespec="seconds"))
+    )
+    conn.commit()
+    conn.close()
+    flash("Triagem salva. A recomendação não autoriza entrada nem publicação automática.", "success")
     return redirect(url_for("radar"))
 
 
