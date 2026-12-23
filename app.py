@@ -46,6 +46,7 @@ class PostgresConnection:
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY")
+app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax", SESSION_COOKIE_SECURE=os.environ.get("RENDER") == "true")
 DB_PATH = os.environ.get("DB_PATH", "phb_ia.db")
 DEFAULT_LINK = "https://pay.cakto.com.br/zd459qr_795852?affiliate=YuR7Ab9M"
 
