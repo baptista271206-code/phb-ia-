@@ -228,7 +228,7 @@ def make_copy(style, audience, product, link):
 
 @app.before_request
 def require_login():
-    if request.endpoint in ("health", "login", "logout", "static", "meta_webhook"):
+    if request.endpoint in ("health", "public_home", "about", "login", "logout", "static", "meta_webhook"):
         return None
     username = os.environ.get("PHB_USERNAME", "").strip()
     password = os.environ.get("PHB_PASSWORD", "")
@@ -265,6 +265,11 @@ def logout():
 
 
 @app.route("/")
+def public_home():
+    return render_template("public.html")
+
+
+@app.route("/dashboard")
 def index():
     conn = db()
     products = conn.execute("SELECT * FROM products ORDER BY id DESC").fetchall()
