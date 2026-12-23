@@ -341,10 +341,7 @@ def _classify_public_result(title, snippet):
 
 def _tavily_search(query):
     api_key = os.environ.get("TAVILY_API_KEY", "").strip()
-    if not api_key:
-        raise RuntimeError("Falta configurar TAVILY_API_KEY no Render.")
     payload = {
-        "api_key": api_key,
         "query": query,
         "topic": "general",
         "search_depth": "basic",
@@ -352,6 +349,8 @@ def _tavily_search(query):
         "include_answer": False,
         "include_raw_content": False
     }
+    if api_key:
+        payload["api_key"] = api_key
     req = urllib.request.Request(
         "https://api.tavily.com/search",
         data=json.dumps(payload).encode("utf-8"),
