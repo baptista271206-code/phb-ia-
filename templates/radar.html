@@ -28,9 +28,11 @@
 </section>
 <section class="panel">
   <h2>Oportunidades salvas</h2>
+  <p class="muted">Pontuação orientativa: compatibilidade (0–3), dúvidas reais (0–3), qualidade da conversa (0–2) e regras claras que permitem divulgação (2). Qualquer regra incerta, proibição ou risco bloqueia a recomendação de divulgação.</p>
   {% for item in opportunities %}
   <div class="item">
-    <div><b>{{ item.title }}</b><small>{{ item.platform }} · {{ item.status }}</small>{% if item.note %}<small>{{ item.note }}</small>{% endif %}<small><a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">Abrir fonte ↗</a></small></div>
+    <div><b>{{ item.title }}</b><small>{{ item.platform }} · {{ item.status }}</small>
+    {% if item.recommendation %}<small><b>{{ item.recommendation }}</b> · Pontuação {{ item.score }}/10</small><small>{{ item.rationale }}</small>{% endif %}{% if item.note %}<small>{{ item.note }}</small>{% endif %}<small><a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">Abrir fonte ↗</a></small></div>
     <form method="post" action="{{ url_for('opportunity_status', item_id=item.id) }}" class="inline-form">
       <select name="status">{% for status in ["Para avaliar", "Aprovada", "Descartada", "Já utilizada"] %}<option value="{{ status }}" {% if item.status == status %}selected{% endif %}>{{ status }}</option>{% endfor %}</select>
       <button class="secondary" type="submit">Atualizar</button>
