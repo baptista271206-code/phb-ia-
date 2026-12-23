@@ -3,12 +3,51 @@ import sqlite3
 from datetime import datetime
 from flask import Flask, render_template, request, redirect, url_for, flash
 
+DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
+
+class HybridRow(dict):
+    def __init__(self, names, values):
+        super().__init__(zip(names, values))
+        self._values = values
+
+    def __getitem__(self, key):
+        if isinstance(key, int):
+            return self._values[key]
+        return super().__getitem__(key)
+
+def hybrid_row(cursor, values):
+    return HybridRow([column.name for column in cursor.description], values)
+
+class PostgresConnection:
+    def __init__(self, connection):
+        self.connection = connection
+
+    def execute(self, sql, params=()):
+        return self.connection.execute(sql.replace("?", "%s"), params)
+
+    def executescript(self, script):
+        script = script.replace("INTEGER PRIMARY KEY AUTOINCREMENT", "BIGSERIAL PRIMARY KEY")
+        for statement in script.split(";"):
+            if statement.strip():
+                self.connection.execute(statement)
+
+    def commit(self):
+        self.connection.commit()
+
+    def close(self):
+        self.connection.close()
+
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "troque-esta-chave-em-producao")
 DB_PATH = os.environ.get("DB_PATH", "phb_ia.db")
 DEFAULT_LINK = "https://pay.cakto.com.br/zd459qr_795852?affiliate=YuR7Ab9M"
 
 def db():
+    if DATABASE_URL:
+        import psycopg
+        url = DATABASE_URL.replace("postgres://", "postgresql://", 1)
+        connection = psycopg.connect(url, row_factory=hybrid_row)
+        return PostgresConnection(connection)
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     return conn
