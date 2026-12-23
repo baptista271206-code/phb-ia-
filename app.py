@@ -383,7 +383,7 @@ def _adaptive_reply(context, inbound):
         "messages": [
             {"role": "system", "content": prompt},
             {"role": "user", "content": "Contexto opcional: " + (context or "Sem contexto adicional.") +
-             "\\nMensagem recebida: " + inbound}
+             "\nMensagem recebida: " + inbound}
         ],
         "temperature": 0.5,
         "max_tokens": 260
