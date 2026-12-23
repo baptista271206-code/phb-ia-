@@ -161,7 +161,16 @@ def init_db():
         error TEXT DEFAULT '',
         created_at TEXT NOT NULL
     );
-    CREATE TABLE IF NOT EXISTS opportunities (
+    CREATE TABLE IF NOT EXISTS meta_message_log (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        channel TEXT NOT NULL,
+        recipient_id TEXT NOT NULL,
+        message TEXT NOT NULL,
+        status TEXT NOT NULL,
+        response_note TEXT DEFAULT '',
+        created_at TEXT NOT NULL
+    );
+        CREATE TABLE IF NOT EXISTS opportunities (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         title TEXT NOT NULL,
         platform TEXT DEFAULT '',
@@ -826,6 +835,84 @@ def cakto_webhook():
         return {"error": "Falha interna ao processar notificação."}, 500
     conn.close()
     return {"status": "received", "processed": processed}, 200
+
+
+
+def _meta_send(channel, recipient_id, message):
+    version = os.environ.get("META_GRAPH_VERSION", "v26.0").strip()
+    if channel == "messenger":
+        token = os.environ.get("META_PAGE_ACCESS_TOKEN", "").strip()
+        sender_id = os.environ.get("META_PAGE_ID", "").strip()
+        if not token or not sender_id:
+            raise RuntimeError("Configure META_PAGE_ACCESS_TOKEN e META_PAGE_ID no Render.")
+        endpoint = f"https://graph.facebook.com/{version}/{sender_id}/messages"
+        payload = {"recipient": {"id": recipient_id}, "messaging_type": "RESPONSE", "message": {"text": message}}
+    elif channel == "instagram":
+        token = os.environ.get("META_IG_ACCESS_TOKEN", "").strip()
+        sender_id = os.environ.get("META_IG_USER_ID", "").strip()
+        if not token or not sender_id:
+            raise RuntimeError("Configure META_IG_ACCESS_TOKEN e META_IG_USER_ID no Render.")
+        endpoint = f"https://graph.instagram.com/{version}/{sender_id}/messages"
+        payload = {"recipient": {"id": recipient_id}, "message": {"text": message}}
+    else:
+        raise RuntimeError("Canal não suportado.")
+    req = urllib.request.Request(
+        endpoint,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json", "Authorization": "Bearer " + token},
+        method="POST"
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=25) as response:
+            result = json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", errors="replace")[:400]
+        raise RuntimeError("A Meta recusou o envio: " + detail)
+    return str(result.get("message_id") or result.get("recipient_id") or "Aceito pela API")
+
+
+@app.route("/outreach", methods=["GET", "POST"])
+def outreach():
+    if request.method == "POST":
+        channel = request.form.get("channel", "")
+        recipient_id = request.form.get("recipient_id", "").strip()
+        message = request.form.get("message", "").strip()
+        authorized = request.form.get("authorized") == "yes"
+        approved = request.form.get("approve") == "yes"
+        if channel not in ["messenger", "instagram"] or not recipient_id or len(recipient_id) > 160:
+            flash("Informe um canal e o ID de conversa válido recebido pela integração oficial.", "error")
+            return redirect(url_for("outreach"))
+        if not message or len(message) > 2000:
+            flash("A mensagem deve ter entre 1 e 2.000 caracteres.", "error")
+            return redirect(url_for("outreach"))
+        if not authorized or not approved:
+            flash("Confirme que a pessoa iniciou a conversa/autorizou o contato e aprove esta mensagem individual.", "error")
+            return redirect(url_for("outreach"))
+        try:
+            result_id = _meta_send(channel, recipient_id, message)
+            status = "Enviada pela API"
+            note = "ID de retorno: " + result_id
+            flash("A Meta aceitou a mensagem. Confira a caixa de entrada para confirmar a entrega.", "success")
+        except Exception as exc:
+            status = "Falha"
+            note = str(exc)[:500]
+            flash("Não foi possível enviar: " + note, "error")
+        conn = db()
+        conn.execute(
+            "INSERT INTO meta_message_log(channel,recipient_id,message,status,response_note,created_at) VALUES(?,?,?,?,?,?)",
+            (channel, recipient_id, message, status, note, datetime.now().isoformat(timespec="seconds"))
+        )
+        conn.commit()
+        conn.close()
+        return redirect(url_for("outreach"))
+    conn = db()
+    history = conn.execute("SELECT * FROM meta_message_log ORDER BY id DESC LIMIT 20").fetchall()
+    conn.close()
+    return render_template(
+        "outreach.html", history=history,
+        messenger_ready=bool(os.environ.get("META_PAGE_ACCESS_TOKEN", "").strip() and os.environ.get("META_PAGE_ID", "").strip()),
+        instagram_ready=bool(os.environ.get("META_IG_ACCESS_TOKEN", "").strip() and os.environ.get("META_IG_USER_ID", "").strip())
+    )
 
 @app.route("/health")
 def health():
