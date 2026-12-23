@@ -11,7 +11,7 @@
   <div class="stat"><span>Respostas analisadas</span><strong>{{ counts.conversations }}</strong></div>
 </section>
 <section class="panel"><h2>Conexões disponíveis</h2>
-  <div class="item"><div><b>Pesquisa pública (Tavily)</b><small>Busca páginas indexadas, incluindo discussões públicas. Não acessa mensagens privadas.</small></div><span class="pill">{{ search_mode }}</span></span></div>
+  <div class="item"><div><b>Pesquisa pública (Tavily)</b><small>Busca páginas indexadas, incluindo discussões públicas. Não acessa mensagens privadas.</small></div><span class="pill">{{ search_mode }}</span></div>
   <div class="item"><div><b>IA conversacional (OpenAI)</b><small>Interpreta a mensagem recebida e prepara uma resposta contextualizada.</small></div><span class="pill">{% if ai_ready %}Configurado{% else %}Falta chave{% endif %}</span></div>
   {% if not search_ready or not ai_ready %}<p class="muted">Para ativar a inteligência conversacional, adicione <b>OPENAI_API_KEY</b> nas variáveis de ambiente do serviço PHB IA no Render. A pesquisa pode começar em modo compartilhado; adicione <b>TAVILY_API_KEY</b> para ter uma cota própria. Nunca coloque essas chaves no código ou nesta conversa. Opcional: defina OPENAI_MODEL.</p>{% endif %}
 </section>
