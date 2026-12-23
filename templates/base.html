@@ -2,15 +2,20 @@
 <html lang="pt-br">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PHB IA</title>
+<meta name="description" content="PHB IA — pesquisa, planejamento e criação de conteúdo para marketing de afiliados.">
+<title>{% block title %}PHB IA · Marketing inteligente{% endblock %}</title>
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
 <header class="top">
   <a class="brand" href="/">PHB <span>IA</span></a>
   <nav>
-    <a href="/">Painel</a><a href="/products">Produtos</a><a href="/content">Conteúdos</a>
-    <a href="/results">Resultados</a><a href="/prospecting">Conexões</a><a href="/outreach">Enviar</a><a href="/strategy">Estratégia</a><a href="/radar">Radar</a><a href="/communities">Comunidades</a><a href="/about">Sobre</a>
+    {% if session.get("phb_authenticated") %}
+      <a href="/dashboard">Painel</a><a href="/products">Produtos</a><a href="/content">Conteúdos</a>
+      <a href="/results">Resultados</a><a href="/prospecting">Conexões</a><a href="/outreach">Enviar</a><a href="/strategy">Estratégia</a><a href="/radar">Radar</a><a href="/communities">Comunidades</a><a href="/about">Sobre</a>
+    {% else %}
+      <a href="/">Início</a><a href="/about">Sobre</a><a href="/login">Acesso administrativo</a>
+    {% endif %}
   </nav>
   {% if session.get("phb_authenticated") %}<form method="post" action="/logout" class="logout-form"><button class="secondary" type="submit">Sair</button></form>{% endif %}
 </header>
@@ -20,5 +25,5 @@
   {% endwith %}
   {% block body %}{% endblock %}
 </main>
-<footer>PHB IA · Central de marketing · Versão inicial</footer>
+<footer>PHB IA · Pesquisa, estratégia e conteúdo com responsabilidade.</footer>
 </body></html>
