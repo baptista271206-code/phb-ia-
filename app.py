@@ -496,12 +496,26 @@ def prospecting_search():
                      datetime.now().isoformat(timespec="seconds"))
                 )
                 added += 1
+        # Prepara um rascunho educativo local para revisão; nunca publica nem envia
+        # mensagens para terceiros automaticamente.
+        product = conn.execute("SELECT * FROM products ORDER BY id DESC LIMIT 1").fetchone()
+        draft_title = "Conteúdo educativo: " + topic[:130]
+        if product:
+            exists = conn.execute("SELECT 1 FROM content WHERE title=? AND created_at LIKE ?",
+                                  (draft_title, datetime.now().date().isoformat() + "%")).fetchone()
+            if not exists:
+                draft_body = make_copy("educativo", "Pessoas pesquisando sobre " + topic,
+                                       product["name"], product["link"])
+                conn.execute(
+                    "INSERT INTO content(title,body,channel,status,created_at) VALUES(?,?,?,?,?)",
+                    (draft_title, draft_body, "A definir", "Rascunho", datetime.now().isoformat(timespec="seconds"))
+                )
         conn.execute(
             "INSERT INTO research_runs(topic,result_count,status,created_at) VALUES(?,?,?,?)",
             (topic, added, "Concluída" if added else "Sem resultados novos", datetime.now().isoformat(timespec="seconds"))
         )
         conn.commit()
-        flash(f"Pesquisa concluída. {added} resultados foram processados; duplicados podem não ter sido adicionados.", "success")
+        flash(f"Rodada concluída: {added} resultados processados e um rascunho educativo preparado para revisão. Nada foi publicado ou enviado.", "success")
     except Exception as exc:
         conn.execute(
             "INSERT INTO research_runs(topic,result_count,status,created_at) VALUES(?,?,?,?)",
