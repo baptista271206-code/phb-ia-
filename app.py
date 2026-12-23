@@ -882,7 +882,8 @@ def _meta_send(channel, recipient_id, message):
         sender_id = os.environ.get("META_IG_USER_ID", "").strip()
         if not token or not sender_id:
             raise RuntimeError("Configure META_IG_ACCESS_TOKEN e META_IG_USER_ID no Render.")
-        host = os.environ.get("META_IG_API_HOST", "graph.instagram.com").strip()\n        endpoint = f"https://{host}/{version}/{sender_id}/messages"
+        host = os.environ.get("META_IG_API_HOST", "graph.instagram.com").strip()
+        endpoint = f"https://{host}/{version}/{sender_id}/messages"
         payload = {"recipient": {"id": recipient_id}, "message": {"text": message}}
     else:
         raise RuntimeError("Canal não suportado.")
