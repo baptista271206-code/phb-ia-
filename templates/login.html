@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block body %}
+<section class="panel login-panel">
+  <p class="eyebrow">ACESSO PRIVADO</p><h1>PHB IA</h1>
+  {% if setup_required %}
+    <div class="notice"><b>Configuração necessária.</b> Antes de liberar o painel, configure no Render as variáveis <code>PHB_USERNAME</code> e <code>PHB_PASSWORD</code>. O serviço já gera a variável <code>SECRET_KEY</code> pelo arquivo de implantação. Não envie sua senha nesta conversa.</div>
+    <p><a href="https://dashboard.render.com/" target="_blank" rel="noopener noreferrer">Abrir painel do Render ↗</a></p>
+  {% else %}
+    <p class="muted">Entre para acessar o Radar, Conexões, produtos e resultados.</p>
+    <form method="post" class="form-grid">
+      <label class="wide">Usuário<input name="username" autocomplete="username" required></label>
+      <label class="wide">Senha<input type="password" name="password" autocomplete="current-password" required></label>
+      <div class="wide"><button type="submit">Entrar</button></div>
+    </form>
+  {% endif %}
+</section>
+{% endblock %}
