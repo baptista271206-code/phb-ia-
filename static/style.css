@@ -218,3 +218,11 @@ button:hover{filter:brightness(1.07);transform:translateY(-1px)}button.secondary
 .faq-home details[open]{border-color:rgba(139,222,214,.38);background:rgba(24,45,58,.72)}
 .faq-home summary:focus-visible,.faq-home a:focus-visible,.text-link:focus-visible,.cta:focus-visible{outline:2px solid #9ce8df;outline-offset:3px}
 @media(max-width:600px){.public-hero .public-actions .cta{width:100%;min-height:48px}.path-option{padding:17px}.training-card-copy{padding:20px}.faq-home summary{line-height:1.45}}
+
+
+/* Guided conversation chips for the PHB IA consultative assistant */
+.phb-chat-quick{display:flex;flex-wrap:wrap;gap:7px;padding:0 15px 12px;align-self:flex-start;max-width:100%}
+.phb-chat-quick-btn{border:1px solid rgba(139,222,214,.38);border-radius:999px;padding:8px 11px;background:rgba(35,91,88,.28);color:#c9f5ef;font:inherit;font-size:10px;line-height:1.35;cursor:pointer;transition:background .16s,border-color .16s}
+.phb-chat-quick-btn:hover,.phb-chat-quick-btn:focus-visible{background:rgba(35,120,112,.42);border-color:#8de1d7;outline:2px solid transparent}
+.phb-chat-quick-btn:focus-visible{outline:2px solid #9ce8df;outline-offset:2px}
+.phb-chat-form button:disabled{opacity:.6;cursor:wait}
