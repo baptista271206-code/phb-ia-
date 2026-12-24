@@ -199,3 +199,6 @@ button:hover{filter:brightness(1.07);transform:translateY(-1px)}button.secondary
 .public-bottom .cta{white-space:nowrap}
 @media(max-width:800px){.path-options{grid-template-columns:1fr}.path-option{min-height:0}.choice-guide{grid-template-columns:1fr}.confidence-grid{grid-template-columns:1fr}}
 @media(max-width:600px){.path-finder{padding:20px 16px}.improved-catalog .training-card-copy{height:auto}.improved-catalog .training-card-copy h3,.improved-catalog .training-card-copy p:not(.eyebrow){min-height:0}.choice-steps{grid-template-columns:1fr 1fr}.public-bottom .cta{width:100%}.confidence-grid{gap:9px}}
+
+.mobile-buy-bar{display:none}
+@media(max-width:600px){.mobile-buy-bar{display:block;position:sticky;bottom:8px;z-index:5;padding:8px;margin:18px -6px 12px;border:1px solid rgba(148,163,184,.2);border-radius:14px;background:rgba(10,16,27,.94);backdrop-filter:blur(12px);box-shadow:0 8px 28px rgba(0,0,0,.35)}.mobile-buy-bar .cta{display:flex;width:100%;min-height:46px}.tiktok-faq{margin-top:30px}}
