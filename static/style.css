@@ -282,3 +282,13 @@ button:hover{filter:brightness(1.07);transform:translateY(-1px)}button.secondary
 .home-disclosure{max-width:900px;margin:0 auto 28px;color:#75869a;font-size:10px;line-height:1.65;text-align:center}
 @media(max-width:850px){.home-hero{padding:35px 30px;grid-template-columns:minmax(0,1fr) 190px}.home-hero-art img{width:175px;height:175px}.orbit-a{width:200px}.orbit-b{width:175px}.home-course-grid{grid-template-columns:1fr 1fr}.home-course:last-child{grid-column:1/-1;min-height:260px}}
 @media(max-width:600px){.home-hero{display:block;min-height:0;margin:4px 0 36px;padding:29px 22px 24px;border-radius:21px}.home-hero h1{font-size:43px;letter-spacing:-2px}.home-hero-copy>p{font-size:14px}.home-hero-art{position:absolute;right:-24px;bottom:-10px;width:125px;min-height:125px;opacity:.24}.home-hero-art img{width:125px;height:125px}.hero-orbit{display:none}.hero-art-label{display:none}.home-course-grid{grid-template-columns:1fr;gap:12px}.home-course,.home-course:last-child{grid-column:auto;min-height:0;padding:19px}.course-content{margin-top:19px}.course-content h3{font-size:20px}.course-content p{min-height:0;margin-bottom:16px}.course-index{bottom:61px;font-size:60px}.home-section-heading{text-align:left;margin-bottom:17px}.home-section-heading h2{font-size:25px}.home-help{align-items:flex-start;flex-wrap:wrap;padding:19px;gap:13px}.home-help>div:nth-child(2){flex:1 1 calc(100% - 60px)}.help-chat-button{width:100%;justify-content:center}.home-trust{grid-template-columns:1fr;gap:12px}.home-trust>div,.home-trust>div:first-child{padding:0;border:0}.home-disclosure{text-align:left}.home-scroll{margin-top:14px}}
+
+
+/* Independent educational hub */
+.learning-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:24px}
+.learning-card{position:relative;display:flex;flex-direction:column;gap:14px;min-height:270px;padding:26px;border:1px solid var(--line,rgba(255,255,255,.12));border-radius:22px;background:var(--panel,rgba(255,255,255,.04));}
+.learning-card h3{margin:0;font-size:1.35rem;line-height:1.2}
+.learning-card p{margin:0;line-height:1.65;color:var(--muted,#a9a9b5)}
+.learning-card .course-button{margin-top:auto;align-self:flex-start}
+.learning-notice{max-width:900px;margin:22px auto 34px;padding:16px 18px;border:1px solid var(--line,rgba(255,255,255,.12));border-radius:14px;color:var(--muted,#a9a9b5);font-size:.9rem;line-height:1.6}
+@media(max-width:850px){.learning-grid{grid-template-columns:1fr}.learning-card{min-height:unset}}
