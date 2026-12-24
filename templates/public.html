@@ -56,7 +56,7 @@
 
 <section class="home-help">
   <div class="help-mark">?</div>
-  <div><span class="home-kicker">AINDA ESTÁ EM DÚVIDA?</span><h2>Não sabe qual opção combina com você?</h2><p>Converse com a assistente PHB IA. Ela pode explicar as diferenças e ajudar você a comparar.</p></div>
+  <div><span class="home-kicker">AINDA ESTÁ EM DÚVIDA?</span><h2>Não sabe qual opção combina com você?</h2><p>Converse com a Rosa, assistente da PHB IA. Ela pode explicar as diferenças e ajudar você a comparar.</p></div>
   <button type="button" class="help-chat-button" onclick="document.getElementById('phb-chat-launch').click()">Tirar uma dúvida <span>→</span></button>
 </section>
 
@@ -68,13 +68,13 @@
 <p class="home-disclosure">Aviso: alguns links são de afiliado. A PHB IA poderá receber comissão por compras realizadas por esses links, sem custo adicional informado ao comprador. Os treinamentos são oferecidos por terceiros; confira conteúdo, preço, acesso, suporte e políticas na página oficial antes de comprar.</p>
 
 <div class="phb-chat" id="phb-chat">
-  <section class="phb-chat-panel" id="phb-chat-panel" aria-label="Conversa com a PHB IA" hidden>
-    <header class="phb-chat-head"><div><strong>PHB IA</strong><small>Assistente virtual · atendimento pelo site</small></div><button type="button" class="phb-chat-close" id="phb-chat-close" aria-label="Fechar conversa">×</button></header>
-    <div class="phb-chat-messages" id="phb-chat-messages" aria-live="polite"><div class="phb-chat-msg bot">Oi! Sou a assistente virtual da PHB IA. Posso ajudar você a comparar os assuntos e tirar dúvidas antes de escolher. O que quer aprender?</div></div>
+  <section class="phb-chat-panel" id="phb-chat-panel" aria-label="Conversa com Rosa, assistente da PHB IA" hidden>
+    <header class="phb-chat-head"><div><strong>Rosa <span class="rosa-brand-tag">da PHB IA</span></strong><small>Sua consultora virtual · conversa sem pressão</small></div><button type="button" class="phb-chat-close" id="phb-chat-close" aria-label="Fechar conversa">×</button></header>
+    <div class="phb-chat-messages" id="phb-chat-messages" aria-live="polite"><div class="phb-chat-msg bot">Oiii! Eu sou a Rosa. 💛 Pode chegar com dúvida, ideia ou até aquele “não faço a menor ideia por onde começar”. Vou te ajudar a encontrar um caminho que faça sentido — sem empurrar nada, combinado?</div></div>
     <form class="phb-chat-form" id="phb-chat-form"><label class="sr-only" for="phb-chat-input">Sua mensagem</label><input id="phb-chat-input" maxlength="1200" placeholder="Digite sua dúvida..." autocomplete="off" required><button type="submit" id="phb-chat-send">Enviar</button></form>
     <p class="phb-chat-note">Não compartilhe senhas ou dados pessoais. Respostas automatizadas; confirme os detalhes na página oficial de cada oferta.</p>
   </section>
-  <button type="button" class="phb-chat-launch" id="phb-chat-launch"><span>✦</span> Conversar com a PHB IA</button>
+  <button type="button" class="phb-chat-launch" id="phb-chat-launch"><span>✦</span> Conversar com a Rosa</button>
 </div>
 <script src="{{ url_for('static', filename='site-chat.js') }}" defer></script>
 {% endblock %}
