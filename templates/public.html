@@ -1,12 +1,12 @@
 {% extends "base.html" %}
-{% block title %}PHB IA · Escolha o que você quer aprender{% endblock %}
+{% block title %}PHB IA · Aprendizado independente sobre marketing e criação digital{% endblock %}
 {% block body %}
 <section class="home-hero">
   <div class="home-hero-copy">
-    <span class="home-kicker"><i></i> PHB IA · APRENDIZADO DIGITAL</span>
-    <h1>O que você quer <em>aprender hoje?</em></h1>
-    <p>Escolha seu objetivo e encontre um treinamento relacionado a ele. Sem complicação.</p>
-    <a class="home-scroll" href="#opcoes">Escolher meu caminho <b>↓</b></a>
+    <span class="home-kicker"><i></i> PHB IA · CONHECIMENTO DIGITAL</span>
+    <h1>Aprenda. Experimente. <em>Crie com estratégia.</em></h1>
+    <p>Um espaço independente para entender marketing digital, criação de conteúdo, afiliados e inteligência artificial — sem promessas milagrosas e sem pressão para comprar.</p>
+    <a class="home-scroll" href="#trilhas">Explorar conteúdos <b>↓</b></a>
   </div>
   <div class="home-hero-art" aria-hidden="true">
     <div class="hero-orbit orbit-a"></div><div class="hero-orbit orbit-b"></div>
@@ -15,57 +15,46 @@
   </div>
 </section>
 
-<section class="home-options" id="opcoes">
+<section class="home-options" id="trilhas">
   <div class="home-section-heading">
-    <span class="home-kicker">ENCONTRE SUA OPÇÃO</span>
-    <h2>Escolha pelo que você quer fazer</h2>
-    <p>Toque em uma opção para conhecer os detalhes.</p>
+    <span class="home-kicker">TRILHAS DE APRENDIZADO</span>
+    <h2>Escolha um assunto para explorar</h2>
+    <p>Conteúdo educativo e independente. Os materiais não são ofertas de cursos.</p>
   </div>
-  <div class="home-course-grid">
-    <article class="home-course course-affiliate">
-      <div class="course-topline"><span class="course-icon">↗</span><span class="course-label">AFILIADOS</span></div>
-      <div class="course-content">
-        <h3>Quero aprender sobre afiliados</h3>
-        <p>Conheça o treinamento voltado a TikTok Shop, divulgação de produtos e conteúdo para afiliados.</p>
-        <a class="course-button" href="/treinamento/tiktok-shop">Conhecer TikTok Shop <span>→</span></a>
-      </div>
-      <span class="course-index">01</span>
+  <div class="learning-grid">
+    <article class="learning-card">
+      <span class="course-label">MARKETING DE AFILIADOS</span>
+      <h3>Entenda como funciona o mercado de afiliados</h3>
+      <p>Aprenda os conceitos de comissão, escolha de produtos, divulgação responsável, conteúdo e análise de resultados.</p>
+      <a class="course-button" href="/treinamento/tiktok-shop">Explorar guia educativo <span>→</span></a>
     </article>
-
-    <article class="home-course course-creative">
-      <div class="course-topline"><span class="course-icon">✳</span><span class="course-label">CRIAÇÃO COM IA</span></div>
-      <div class="course-content">
-        <h3>Quero criar vídeos com IA</h3>
-        <p>Explore ferramentas de inteligência artificial, criação de vídeos e animações 3D.</p>
-        <a class="course-button" href="/treinamento/codigo-das-views">Conhecer Código das Views <span>→</span></a>
-      </div>
-      <span class="course-index">02</span>
+    <article class="learning-card">
+      <span class="course-label">CRIAÇÃO DIGITAL E IA</span>
+      <h3>Descubra possibilidades de vídeo e inteligência artificial</h3>
+      <p>Conheça etapas de criação, roteiro, edição, ferramentas de IA e fundamentos de animação 3D.</p>
+      <a class="course-button" href="/treinamento/codigo-das-views">Explorar guia de criação <span>→</span></a>
     </article>
-
-    <article class="home-course course-start">
-      <div class="course-topline"><span class="course-icon">◎</span><span class="course-label">PRIMEIROS PASSOS</span></div>
-      <div class="course-content">
-        <h3>Quero conhecer uma opção para começar</h3>
-        <p>Veja a proposta Primeira Venda e confira na página oficial o que o treinamento inclui.</p>
-        <a class="course-button" href="https://cakto.app/AbtYRgv/?affiliate=L9dxYEE6" target="_blank" rel="noopener noreferrer">Ver Primeira Venda <span>↗</span></a>
-      </div>
-      <span class="course-index">03</span>
+    <article class="learning-card">
+      <span class="course-label">ESTRATÉGIA E PÚBLICO</span>
+      <h3>Comece entendendo as pessoas</h3>
+      <p>Veja como identificar necessidades, pesquisar públicos, construir mensagens claras e avaliar se uma ideia resolve um problema real.</p>
+      <a class="course-button" href="/about">Conhecer a PHB IA <span>→</span></a>
     </article>
   </div>
 </section>
 
 <section class="home-help">
   <div class="help-mark">?</div>
-  <div><span class="home-kicker">AINDA ESTÁ EM DÚVIDA?</span><h2>Não sabe qual opção combina com você?</h2><p>Converse com a Rosa, assistente da PHB IA. Ela pode explicar as diferenças e ajudar você a comparar.</p></div>
-  <button type="button" class="help-chat-button" onclick="document.getElementById('phb-chat-launch').click()">Tirar uma dúvida <span>→</span></button>
+  <div><span class="home-kicker">TEM UMA DÚVIDA?</span><h2>Converse com a Rosa</h2><p>Ela pode explicar conceitos de marketing, criação de conteúdo e IA. A conversa é informativa, sem pressão comercial e sem encaminhamento para checkout.</p></div>
+  <button type="button" class="help-chat-button" onclick="document.getElementById('phb-chat-launch').click()">Falar com a Rosa <span>→</span></button>
 </section>
 
 <section class="home-trust">
-  <div><b>Escolha com calma</b><span>Compare antes de comprar.</span></div>
-  <div><b>Informação transparente</b><span>Confira preço e condições na oferta oficial.</span></div>
-  <div><b>Sem promessa de resultado</b><span>Aprender não garante renda ou vendas.</span></div>
+  <div><b>Conteúdo independente</b><span>A PHB IA não representa plataformas ou produtores.</span></div>
+  <div><b>Sem promessas fáceis</b><span>Não garantimos renda, vendas ou viralização.</span></div>
+  <div><b>Decisão consciente</b><span>Pesquise e confira fontes antes de contratar qualquer serviço.</span></div>
 </section>
-<p class="home-disclosure">Aviso: alguns links são de afiliado. A PHB IA poderá receber comissão por compras realizadas por esses links, sem custo adicional informado ao comprador. Os treinamentos são oferecidos por terceiros; confira conteúdo, preço, acesso, suporte e políticas na página oficial antes de comprar.</p>
+<p class="learning-notice">A PHB IA é um projeto independente de educação e pesquisa. Não é afiliada, patrocinada ou oficialmente parceira da Cakto, TikTok ou dos produtores mencionados em conteúdos informativos. Esta versão não comercializa treinamentos nem encaminha visitantes para páginas de pagamento.</p>
 
 <div class="phb-chat" id="phb-chat">
   <section class="phb-chat-panel" id="phb-chat-panel" aria-label="Conversa com Rosa, assistente da PHB IA" hidden>
