@@ -236,38 +236,38 @@ def make_copy(style, audience, product, link, channel=""):
 
     if any(word in channel_text for word in ("reels", "tiktok", "shorts", "vídeo", "video")):
         return (
-            "ROTEIRO CURTO (20–30s)\\n"
-            "Gancho: Você está tentando aprender sobre " + name + " e não sabe por onde começar?\\n"
-            "Cena 1: Antes de escolher qualquer treinamento, entenda o que você quer aprender.\\n"
-            "Cena 2: Compare conteúdo, preço, suporte, requisitos e política de reembolso.\\n"
-            "Cena 3: Desconfie de promessas de dinheiro fácil; resultado não é garantido.\\n"
-            "Fechamento: Organizei uma apresentação independente para você pesquisar com calma. Link na bio.\\n\\n"
-            "LEGENDA\\n"
+            "ROTEIRO CURTO (20–30s)\n"
+            "Gancho: Você está tentando aprender sobre " + name + " e não sabe por onde começar?\n"
+            "Cena 1: Antes de escolher qualquer treinamento, entenda o que você quer aprender.\n"
+            "Cena 2: Compare conteúdo, preço, suporte, requisitos e política de reembolso.\n"
+            "Cena 3: Desconfie de promessas de dinheiro fácil; resultado não é garantido.\n"
+            "Fechamento: Organizei uma apresentação independente para você pesquisar com calma. Link na bio.\n\n"
+            "LEGENDA\n"
             "Para " + audience + ": informação antes da compra. Conheça a apresentação de " + name +
-            " na PHB IA: " + landing + "\\n"
-            "Divulgação: a PHB IA pode receber comissão se houver compra elegível pelo link da página.\\n"
+            " na PHB IA: " + landing + "\n"
+            "Divulgação: a PHB IA pode receber comissão se houver compra elegível pelo link da página.\n"
             "#marketingdigital #afiliados #aprendizado"
         )
     if any(word in channel_text for word in ("facebook", "grupo", "comunidade", "reddit")):
         return (
-            "POST DE CONVERSA (publique somente se as regras permitirem divulgação)\\n"
-            "Uma dúvida comum de quem está começando: como avaliar um treinamento sem cair em promessa exagerada?\\n\\n"
+            "POST DE CONVERSA (publique somente se as regras permitirem divulgação)\n"
+            "Uma dúvida comum de quem está começando: como avaliar um treinamento sem cair em promessa exagerada?\n\n"
             "Eu começaria por cinco pontos: conteúdo programático, preço total, suporte, requisitos e reembolso. "
-            "Também vale conferir se o assunto combina com seu momento e sua rotina.\\n\\n"
+            "Também vale conferir se o assunto combina com seu momento e sua rotina.\n\n"
             "Preparei uma apresentação independente sobre " + name +
-            " com pontos para conferir antes de decidir: " + landing + "\\n"
+            " com pontos para conferir antes de decidir: " + landing + "\n"
             "Transparência: esse é um link de afiliado; a PHB IA pode receber comissão por compra elegível. "
             "Se o grupo não permitir links ou divulgação, não publique este CTA."
         )
     return (
-        "LEGENDA / POST\\n"
-        "Gancho: Quer entender melhor " + name + " antes de tomar uma decisão?\\n\\n"
+        "LEGENDA / POST\n"
+        "Gancho: Quer entender melhor " + name + " antes de tomar uma decisão?\n\n"
         "Não comece pela promessa. Comece pelas perguntas certas: o que está incluído, quanto custa, "
-        "que suporte existe, quais são os requisitos e como funciona o reembolso?\\n\\n"
+        "que suporte existe, quais são os requisitos e como funciona o reembolso?\n\n"
         "Preparei uma apresentação independente para " + audience +
-        " consultar essas informações com calma: " + landing + "\\n\\n"
+        " consultar essas informações com calma: " + landing + "\n\n"
         "A PHB IA pode receber comissão por compras elegíveis realizadas pelo link da página. "
-        "Não há promessa de renda, vendas ou resultados.\\n"
+        "Não há promessa de renda, vendas ou resultados.\n"
         "#marketingdigital #afiliados #conteudodigital"
     )
 
