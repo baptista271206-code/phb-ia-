@@ -215,16 +215,14 @@ def totals():
     return {"clicks": m["clicks"], "sales": m["sales"] + cakto["sales"], "commission": m["commission"] + cakto["commission"], "products": p, "contents": c}
 
 def make_copy(style, audience, product, link):
-    disclosure = "Publicidade: posso receber uma comissão se você adquirir o treinamento pelo meu link."
-    options = {
-        "curiosidade": f"Você já ouviu falar em TikTok Shop, mas sabe como funciona para quem quer trabalhar com afiliados? O treinamento {product} apresenta o caminho e os conceitos para começar a entender esse mercado. Confira os detalhes: {link}\n\n{disclosure}",
-        "direto": f"Quer aprender como funciona o trabalho de afiliado no TikTok Shop? Conheça o treinamento {product}, veja o conteúdo e avalie se faz sentido para você: {link}\n\n{disclosure}",
-        "educativo": f"Antes de começar como afiliado, vale entender como funcionam os produtos, os vídeos, os links e as comissões no TikTok Shop. O treinamento {product} é uma opção para estudar esse processo. Veja a proposta completa: {link}\n\n{disclosure}",
-        "conversa": f"Uma dúvida que muita gente tem: dá para trabalhar divulgando produtos pelo TikTok Shop? Existe um modelo de afiliados, mas é importante aprender como funciona e entender que resultado não é garantido. Se quiser conhecer um treinamento sobre isso: {link}\n\n{disclosure}",
-        "beneficios": f"Se você está pesquisando sobre afiliados, um bom começo é entender as etapas: escolher produtos, produzir conteúdo e acompanhar resultados. O treinamento {product} aborda esse universo. Confira o que está incluído antes de decidir: {link}\n\n{disclosure}"
-    }
-    return options.get(style, options["direto"])
-
+    # Public promotion with affiliate links is paused pending written platform clarification.
+    # Keep this helper educational: never insert checkout or affiliate URLs into generated copy.
+    return (
+        "Uma boa estratégia de marketing começa com uma pergunta: qual necessidade real do público "
+        "este conteúdo ajuda a resolver? Pesquise dúvidas, explique conceitos com clareza e evite "
+        "promessas de renda, vendas ou resultados garantidos.\n\n"
+        "Conteúdo educativo independente da PHB IA. Não é uma oferta nem um link de afiliado."
+    )
 
 @app.before_request
 def require_login():
