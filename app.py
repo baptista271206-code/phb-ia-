@@ -271,9 +271,11 @@ def public_home():
 
 @app.route("/treinamento/<slug>")
 def training_page(slug):
-    if slug != "codigo-das-views":
-        return "Página não encontrada", 404
-    return render_template("codigo_das_views.html")
+    if slug == "codigo-das-views":
+        return render_template("codigo_das_views.html")
+    if slug == "tiktok-shop":
+        return render_template("tiktok_shop.html")
+    return "Página não encontrada", 404
 
 
 @app.route("/dashboard")
