@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420" role="img" aria-labelledby="title desc">
+<title id="title">Mascote PHB IA</title><desc id="desc">Personagem simpático com fones, rosto digital e celular com símbolo de sacola.</desc>
+<defs>
+ <linearGradient id="body" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#27384d"/><stop offset="1" stop-color="#0b111d"/></linearGradient>
+ <linearGradient id="cyan" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a4fff2"/><stop offset="1" stop-color="#28bdb7"/></linearGradient>
+ <linearGradient id="pink" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff9ac5"/><stop offset="1" stop-color="#ed438c"/></linearGradient>
+ <filter id="shadow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="9"/></filter>
+</defs>
+<ellipse cx="205" cy="382" rx="130" ry="18" fill="#000" opacity=".35" filter="url(#shadow)"/>
+<!-- headphones -->
+<path d="M88 177a122 122 0 0 1 244 0" fill="none" stroke="#101927" stroke-width="27" stroke-linecap="round"/>
+<path d="M88 177a122 122 0 0 1 244 0" fill="none" stroke="url(#cyan)" stroke-width="6" stroke-linecap="round"/>
+<!-- body -->
+<path d="M112 272q-7 35 4 83 6 24 29 24h130q23 0 29-24 11-48 4-83z" fill="url(#body)" stroke="#344b62" stroke-width="3"/>
+<path d="M152 297v54m116-54v54" stroke="url(#cyan)" stroke-width="7" stroke-linecap="round"/>
+<!-- head -->
+<rect x="72" y="88" width="276" height="220" rx="91" fill="url(#body)" stroke="#43536a" stroke-width="4"/>
+<rect x="91" y="108" width="238" height="180" rx="72" fill="#090f1a" stroke="#1e3146" stroke-width="2"/>
+<!-- headphone ear cups -->
+<rect x="52" y="155" width="43" height="103" rx="18" fill="#111b2a" stroke="url(#cyan)" stroke-width="7"/>
+<rect x="325" y="155" width="43" height="103" rx="18" fill="#111b2a" stroke="url(#pink)" stroke-width="7"/>
+<!-- face -->
+<path d="M147 191q17-24 34 0" fill="none" stroke="#f4fbff" stroke-width="13" stroke-linecap="round"/>
+<path d="M240 191q17-24 34 0" fill="none" stroke="#f4fbff" stroke-width="13" stroke-linecap="round"/>
+<path d="M178 226q32 35 64 0" fill="none" stroke="url(#pink)" stroke-width="10" stroke-linecap="round"/>
+<circle cx="132" cy="225" r="5" fill="#25d5cf"/><circle cx="289" cy="225" r="5" fill="#ff6ca9"/>
+<!-- phone in hand -->
+<path d="M290 270q24-28 43-13l30 21" fill="none" stroke="#e4eff8" stroke-width="13" stroke-linecap="round"/>
+<rect x="310" y="232" width="75" height="126" rx="14" fill="#0b101a" stroke="#9ce8df" stroke-width="4" transform="rotate(7 310 232)"/>
+<rect x="321" y="246" width="53" height="95" rx="7" fill="#152638" transform="rotate(7 321 246)"/>
+<path d="M337 281v-8a10 10 0 0 1 20 0v8" fill="none" stroke="#9ce8df" stroke-width="5" transform="rotate(7 337 281)"/>
+<path d="M330 279h36l-4 34h-28z" fill="url(#pink)" transform="rotate(7 330 279)"/>
+<path d="M344 290l10 7-10 7z" fill="#fff" transform="rotate(7 344 279)"/>
+<!-- welcoming arm -->
+<path d="M112 286q-33 6-45 36l-20 23" fill="none" stroke="#24374c" stroke-width="24" stroke-linecap="round"/>
+<path d="M47 345q-20 1-19 18 2 18 21 15l24-13q14-9 2-20-11-10-28 0z" fill="#e6f2fa"/>
+<!-- hoodie pocket -->
+<path d="M153 325q52 24 104 0l-7 28H160z" fill="#18283b" stroke="#3c536c" stroke-width="2"/>
+<path d="M184 326v-9q0-15 17-15t17 15v9" fill="none" stroke="#9ce8df" stroke-width="5" stroke-linecap="round"/>
+</svg>
