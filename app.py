@@ -214,14 +214,61 @@ def totals():
     conn.close()
     return {"clicks": m["clicks"], "sales": m["sales"] + cakto["sales"], "commission": m["commission"] + cakto["commission"], "products": p, "contents": c}
 
-def make_copy(style, audience, product, link):
-    # Public promotion with affiliate links is paused pending written platform clarification.
-    # Keep this helper educational: never insert checkout or affiliate URLs into generated copy.
+def make_copy(style, audience, product, link, channel=""):
+    """
+    Gera rascunhos de aquisição orgânica: gancho, valor prático e CTA para a página
+    informativa da PHB IA. Nunca publica automaticamente nem expõe checkout bruto.
+    """
+    name = (product or "treinamento").strip()
+    audience = (audience or "pessoas começando no marketing digital").strip()
+    channel_text = (channel or "").lower()
+    product_text = name.lower()
+    if "tiktok" in product_text:
+        slug = "tiktok-shop"
+    elif "view" in product_text:
+        slug = "codigo-das-views"
+    elif "primeira" in product_text or "venda" in product_text:
+        slug = "primeira-venda"
+    else:
+        slug = "primeira-venda"
+    base_url = os.environ.get("PHB_PUBLIC_URL", "https://phb-ia.onrender.com").rstrip("/")
+    landing = base_url + "/treinamento/" + slug
+
+    if any(word in channel_text for word in ("reels", "tiktok", "shorts", "vídeo", "video")):
+        return (
+            "ROTEIRO CURTO (20–30s)\\n"
+            "Gancho: Você está tentando aprender sobre " + name + " e não sabe por onde começar?\\n"
+            "Cena 1: Antes de escolher qualquer treinamento, entenda o que você quer aprender.\\n"
+            "Cena 2: Compare conteúdo, preço, suporte, requisitos e política de reembolso.\\n"
+            "Cena 3: Desconfie de promessas de dinheiro fácil; resultado não é garantido.\\n"
+            "Fechamento: Organizei uma apresentação independente para você pesquisar com calma. Link na bio.\\n\\n"
+            "LEGENDA\\n"
+            "Para " + audience + ": informação antes da compra. Conheça a apresentação de " + name +
+            " na PHB IA: " + landing + "\\n"
+            "Divulgação: a PHB IA pode receber comissão se houver compra elegível pelo link da página.\\n"
+            "#marketingdigital #afiliados #aprendizado"
+        )
+    if any(word in channel_text for word in ("facebook", "grupo", "comunidade", "reddit")):
+        return (
+            "POST DE CONVERSA (publique somente se as regras permitirem divulgação)\\n"
+            "Uma dúvida comum de quem está começando: como avaliar um treinamento sem cair em promessa exagerada?\\n\\n"
+            "Eu começaria por cinco pontos: conteúdo programático, preço total, suporte, requisitos e reembolso. "
+            "Também vale conferir se o assunto combina com seu momento e sua rotina.\\n\\n"
+            "Preparei uma apresentação independente sobre " + name +
+            " com pontos para conferir antes de decidir: " + landing + "\\n"
+            "Transparência: esse é um link de afiliado; a PHB IA pode receber comissão por compra elegível. "
+            "Se o grupo não permitir links ou divulgação, não publique este CTA."
+        )
     return (
-        "Uma boa estratégia de marketing começa com uma pergunta: qual necessidade real do público "
-        "este conteúdo ajuda a resolver? Pesquise dúvidas, explique conceitos com clareza e evite "
-        "promessas de renda, vendas ou resultados garantidos.\n\n"
-        "Conteúdo educativo independente da PHB IA. Não é uma oferta nem um link de afiliado."
+        "LEGENDA / POST\\n"
+        "Gancho: Quer entender melhor " + name + " antes de tomar uma decisão?\\n\\n"
+        "Não comece pela promessa. Comece pelas perguntas certas: o que está incluído, quanto custa, "
+        "que suporte existe, quais são os requisitos e como funciona o reembolso?\\n\\n"
+        "Preparei uma apresentação independente para " + audience +
+        " consultar essas informações com calma: " + landing + "\\n\\n"
+        "A PHB IA pode receber comissão por compras elegíveis realizadas pelo link da página. "
+        "Não há promessa de renda, vendas ou resultados.\\n"
+        "#marketingdigital #afiliados #conteudodigital"
     )
 
 @app.before_request
@@ -326,7 +373,7 @@ def content():
         if not product or not title:
             flash("Escolha um produto e dê um título ao conteúdo.", "error")
         else:
-            body = make_copy(style, audience, product["name"], product["link"])
+            body = make_copy(style, audience, product["name"], product["link"], channel)
             conn.execute("INSERT INTO content(title,body,channel,status,created_at) VALUES(?,?,?,?,?)",
                          (title, body, channel, "Rascunho", datetime.now().isoformat(timespec="seconds")))
             conn.commit()
