@@ -273,6 +273,8 @@ def training_page(slug):
         return render_template("codigo_das_views.html")
     if slug == "tiktok-shop":
         return render_template("tiktok_shop.html")
+    if slug == "primeira-venda":
+        return render_template("primeira_venda.html")
     return "Página não encontrada", 404
 
 
