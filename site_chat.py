@@ -56,11 +56,11 @@ def _fallback_reply(message, history, products):
             context = " ".join(str(item.get("content", "")) for item in history[-5:] if isinstance(item, dict))
             for offer in CATALOG:
                 if offer["name"].casefold() in context.casefold():
-                    return "Aqui está a página oficial da oferta " + offer["name"] + ": " + offer["url"] + "\\n\\nA PHB IA pode receber comissão se você comprar por este link, sem custo adicional informado ao comprador. Confira preço, conteúdo e condições antes de pagar."
+                    return "Aqui está a página oficial da oferta " + offer["name"] + ": " + offer["url"] + "\n\nA PHB IA pode receber comissão se você comprar por este link, sem custo adicional informado ao comprador. Confira preço, conteúdo e condições antes de pagar."
     if any(x in text for x in ["manda o link", "envia o link", "quero o link", "link do", "link para"]):
         for offer in CATALOG:
             if offer["name"].casefold() in text:
-                return "Aqui está a página da oferta " + offer["name"] + ": " + offer["url"] + "\\n\\nA PHB IA pode receber comissão se você comprar por este link, sem custo adicional informado ao comprador. Confira preço, conteúdo e condições antes de pagar."
+                return "Aqui está a página da oferta " + offer["name"] + ": " + offer["url"] + "\n\nA PHB IA pode receber comissão se você comprar por este link, sem custo adicional informado ao comprador. Confira preço, conteúdo e condições antes de pagar."
         return "Qual link você quer receber: TikTok Shop, Código das Views ou Primeira Venda?"
     if any(x in text for x in ["preço", "preco", "valor", "quanto custa", "parcel"]):
         return "Os preços e condições podem mudar. Antes de pagar, confira o valor, parcelamento, conteúdo e política de reembolso diretamente no checkout oficial. Qual treinamento você está avaliando?"
