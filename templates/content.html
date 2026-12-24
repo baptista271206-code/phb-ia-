@@ -1,11 +1,27 @@
 {% extends "base.html" %}{% block body %}
-<p class="eyebrow">ESTÚDIO DE CONTEÚDO</p><h1>Criar conteúdo</h1><p class="muted">Gere um ponto de partida. Revise fatos, tom e regras do canal antes de usar.</p>
-<section class="panel"><form method="post" class="form-grid">
-<label>Título do rascunho<input name="title" required placeholder="Ex.: Apresentação do curso"></label>
-<label>Produto<select name="product_id" required>{% for p in products %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}</select></label>
-<label>Abordagem<select name="style"><option value="curiosidade">Curiosidade</option><option value="direto">Direta</option><option value="educativo">Educativa</option><option value="conversa">Tom de conversa</option><option value="beneficios">Benefícios e processo</option></select></label>
-<label>Canal pretendido<input name="channel" placeholder="Ex.: Instagram, comunidade, TikTok"></label>
-<label class="wide">Público que você quer alcançar<input name="audience" placeholder="Ex.: iniciantes que pesquisam como funciona o TikTok Shop"></label>
-<div class="wide"><button>Criar rascunho</button></div></form></section>
+<p class="eyebrow">MÁQUINA DE CONTEÚDO · AQUISIÇÃO ORGÂNICA</p>
+<h1>Criar conteúdo para atrair interessados</h1>
+<p class="muted">Gere um rascunho com gancho, informação útil e convite para a página certa da PHB IA. Revise e publique manualmente.</p>
+<section class="panel">
+  <div class="notice"><b>Fluxo recomendado:</b> uma dúvida real do público → conteúdo que ajuda → página específica da PHB IA → conversa ou clique consciente. O gerador não publica sozinho e não envia mensagens em massa.</div>
+  <form method="post" class="form-grid">
+    <label>Título interno do rascunho<input name="title" required placeholder="Ex.: 3 cuidados antes de escolher um curso de TikTok Shop"></label>
+    <label>Produto / tema<select name="product_id" required>{% for p in products %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}</select></label>
+    <label>Abordagem<select name="style"><option value="curiosidade">Curiosidade</option><option value="direto">Direta</option><option value="educativo">Educativa</option><option value="conversa">Tom de conversa</option><option value="beneficios">Benefícios e processo</option></select></label>
+    <label>Canal pretendido<input name="channel" placeholder="Ex.: TikTok, Reels, Shorts, Facebook, grupo, Instagram"></label>
+    <label class="wide">Público que você quer alcançar<input name="audience" placeholder="Ex.: iniciantes que pesquisam como funciona o TikTok Shop"></label>
+    <div class="wide"><button type="submit">Gerar rascunho de divulgação</button></div>
+  </form>
+</section>
+<section class="panel">
+  <h2>Como usar o rascunho</h2>
+  <ol>
+    <li>Adapte o gancho à pergunta que você encontrou no público.</li>
+    <li>Confira se toda informação está correta e se não inventou características do treinamento.</li>
+    <li>Em vídeos, grave com suas próprias palavras; em grupos, só publique se as regras permitirem.</li>
+    <li>Use a página PHB correspondente, onde a divulgação de afiliado já está visível.</li>
+    <li>Registre depois visualizações, cliques e vendas para saber qual conteúdo merece ser repetido.</li>
+  </ol>
+</section>
 {% for c in contents %}<section class="panel"><div class="item"><div><b>{{ c.title }}</b><small>{{ c.channel }} · {{ c.status }} · {{ c.created_at[:16] }}</small></div></div><pre class="copy">{{ c.body }}</pre><form method="post" action="/content/{{ c.id }}/status" class="inline-form"><select name="status"><option {% if c.status=='Rascunho' %}selected{% endif %}>Rascunho</option><option {% if c.status=='Aprovado manualmente' %}selected{% endif %}>Aprovado manualmente</option><option {% if c.status=='Publicado manualmente' %}selected{% endif %}>Publicado manualmente</option><option {% if c.status=='Arquivado' %}selected{% endif %}>Arquivado</option></select><button class="secondary">Atualizar status</button></form></section>{% else %}<section class="panel muted">Ainda não há conteúdos. Crie o primeiro rascunho acima.</section>{% endfor %}
 {% endblock %}
