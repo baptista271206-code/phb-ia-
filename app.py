@@ -1032,6 +1032,10 @@ def strategy():
 def about():
     return render_template("about.html")
 
+@app.route("/transparencia")
+def transparency():
+    return render_template("transparencia.html")
+
 from site_chat import configure_site_chat, site_chat
 configure_site_chat(db)
 app.register_blueprint(site_chat)
