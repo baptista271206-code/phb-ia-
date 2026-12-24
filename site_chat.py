@@ -43,9 +43,25 @@ def _is_optout(message):
     return text in {"parar", "pare", "cancelar", "sair", "stop", "não quero", "nao quero", "não quero continuar", "nao quero continuar"}
 
 def _fallback_reply(message, history, products):
-    text = message.casefold()
+    text = message.casefold().strip()
     if _is_optout(message):
         return "Tudo bem. Não vou insistir. Se quiser voltar a conversar, é só mandar uma nova mensagem."
+
+    # A short "yes" only authorizes a link when the previous assistant turn explicitly offered it.
+    affirmative = text in {"sim", "pode", "pode mandar", "manda", "quero", "claro", "isso", "pode enviar"}
+    if affirmative and isinstance(history, list) and history:
+        previous = next((str(item.get("content", "")) for item in reversed(history)
+                         if isinstance(item, dict) and item.get("role") == "assistant"), "")
+        if "quer receber o link" in previous.casefold() or "posso te enviar o link" in previous.casefold():
+            context = " ".join(str(item.get("content", "")) for item in history[-5:] if isinstance(item, dict))
+            for offer in CATALOG:
+                if offer["name"].casefold() in context.casefold():
+                    return "Aqui está a página oficial da oferta " + offer["name"] + ": " + offer["url"] + "\\n\\nA PHB IA pode receber comissão se você comprar por este link, sem custo adicional informado ao comprador. Confira preço, conteúdo e condições antes de pagar."
+    if any(x in text for x in ["manda o link", "envia o link", "quero o link", "link do", "link para"]):
+        for offer in CATALOG:
+            if offer["name"].casefold() in text:
+                return "Aqui está a página da oferta " + offer["name"] + ": " + offer["url"] + "\\n\\nA PHB IA pode receber comissão se você comprar por este link, sem custo adicional informado ao comprador. Confira preço, conteúdo e condições antes de pagar."
+        return "Qual link você quer receber: TikTok Shop, Código das Views ou Primeira Venda?"
     if any(x in text for x in ["preço", "preco", "valor", "quanto custa", "parcel"]):
         return "Os preços e condições podem mudar. Antes de pagar, confira o valor, parcelamento, conteúdo e política de reembolso diretamente no checkout oficial. Qual treinamento você está avaliando?"
     if any(x in text for x in ["garantia", "ganhar dinheiro", "renda", "vender", "vendas", "lucro"]):
