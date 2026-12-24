@@ -1034,6 +1034,10 @@ def strategy():
 def about():
     return render_template("about.html")
 
+from site_chat import configure_site_chat, site_chat
+configure_site_chat(db)
+app.register_blueprint(site_chat)
+
 init_db()
 
 if __name__ == "__main__":
