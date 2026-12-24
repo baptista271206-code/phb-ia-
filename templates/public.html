@@ -1,26 +1,61 @@
 {% extends "base.html" %}
-{% block title %}PHB IA · Marketing inteligente{% endblock %}
+{% block title %}PHB IA · Descubra treinamentos digitais{% endblock %}
 {% block body %}
 <section class="hero public-hero">
-  <div>
-    <p class="eyebrow">INTELIGÊNCIA PARA MARKETING DIGITAL</p>
-    <h1>Menos tentativa e erro.<br><span class="gold-text">Mais estratégia.</span></h1>
-    <p>A PHB IA reúne pesquisa de oportunidades, planejamento e criação de conteúdo para apoiar operações de marketing de afiliados em um só lugar.</p>
-    <div class="public-actions"><a class="cta" href="https://pay.cakto.com.br/zd459qr_795852?affiliate=YuR7Ab9M" target="_blank" rel="noopener noreferrer">Treinamento TikTok Shop</a><a class="cta" href="https://cakto.app/AbtYRgv/?affiliate=L9dxYEE6" target="_blank" rel="noopener noreferrer">Treinamento Primeira Venda</a><a class="cta" href="/treinamento/codigo-das-views">Conhecer Código das Views</a><a class="cta cta-quiet" href="/about">Conheça a PHB IA</a><a class="cta cta-quiet" href="/login">Acesso administrativo</a></div>
-    <p class="micro-note">Escolha o treinamento que deseja conhecer. O botão abre diretamente a página de checkout correspondente na Cakto, onde você confere a oferta e as condições antes de pagar.</p>
-    <p class="micro-note">Ferramentas de apoio para pesquisar, organizar, criar e aprender com cada campanha.</p>
+  <div class="public-copy">
+    <p class="eyebrow">PHB IA · APRENDER, APLICAR, EVOLUIR</p>
+    <h1>Conhecimento digital.<br><span class="gold-text">Novas possibilidades.</span></h1>
+    <p>Explore treinamentos sobre vendas, criação de conteúdo e ferramentas digitais. Leia uma apresentação rápida, veja para quem cada opção pode fazer sentido e confira os detalhes antes de decidir.</p>
+    <div class="public-actions">
+      <a class="cta" href="#treinamentos">Explorar treinamentos <span aria-hidden="true">→</span></a>
+      <a class="cta cta-quiet" href="/about">Conheça a PHB IA</a>
+    </div>
+    <p class="micro-note">Informações resumidas para ajudar você a conhecer cada oferta. Conteúdo, preço e condições são confirmados na página de checkout.</p>
   </div>
   <div class="hero-mark public-mascot"><img class="mascot" src="{{ url_for('static', filename='mascote-phb.svg') }}" alt="Mascote da PHB IA"></div>
 </section>
-<section class="public-intro">
-  <p class="eyebrow">COMO FUNCIONA</p><h2>Uma operação organizada, do insight à análise.</h2>
-  <p class="muted">A plataforma foi pensada para transformar informações em ações mais claras — mantendo revisão humana e respeito às regras de cada canal.</p>
+
+<section class="public-intro" id="treinamentos">
+  <p class="eyebrow">ESCOLHA POR ONDE COMEÇAR</p>
+  <h2>Treinamentos em destaque</h2>
+  <p class="muted">Toque em uma opção para entender a proposta em poucos segundos.</p>
 </section>
-<section class="public-features">
-  <article class="panel"><span class="feature-number">01</span><h3>Pesquisar oportunidades</h3><p>Encontre discussões e páginas públicas relacionadas ao tema da campanha.</p></article>
-  <article class="panel"><span class="feature-number">02</span><h3>Planejar e criar</h3><p>Organize produtos, públicos e rascunhos de conteúdo para revisar antes de publicar.</p></article>
-  <article class="panel"><span class="feature-number">03</span><h3>Analisar resultados</h3><p>Registre métricas e use o histórico para entender o que pode ser melhorado.</p></article>
+
+<section class="training-catalog">
+  <article class="training-card training-card-tiktok">
+    <div class="training-card-art"><span class="training-symbol">♪</span><span class="training-tag">AFILIADOS</span></div>
+    <div class="training-card-copy">
+      <p class="eyebrow">TIKTOK SHOP</p>
+      <h3>Aprenda sobre divulgação de produtos</h3>
+      <p>Conheça um treinamento voltado a quem quer entender o trabalho de afiliado dentro do TikTok Shop.</p>
+      <a class="text-link" href="/treinamento/tiktok-shop">Conhecer o treinamento <span aria-hidden="true">→</span></a>
+    </div>
+  </article>
+
+  <article class="training-card training-card-views">
+    <div class="training-card-art"><span class="training-symbol">✳</span><span class="training-tag">IA + CRIAÇÃO</span></div>
+    <div class="training-card-copy">
+      <p class="eyebrow">CÓDIGO DAS VIEWS</p>
+      <h3>Explore criação de vídeos com IA e 3D</h3>
+      <p>Uma apresentação sobre ferramentas de IA, criação de vídeos e animações 3D para quem quer experimentar formatos criativos.</p>
+      <a class="text-link" href="/treinamento/codigo-das-views">Conhecer o treinamento <span aria-hidden="true">→</span></a>
+    </div>
+  </article>
+
+  <article class="training-card training-card-first">
+    <div class="training-card-art"><span class="training-symbol">↗</span><span class="training-tag">PRIMEIRA VENDA</span></div>
+    <div class="training-card-copy">
+      <p class="eyebrow">PRIMEIRA VENDA</p>
+      <h3>Conheça a proposta do treinamento</h3>
+      <p>Veja a apresentação e as informações da oferta na plataforma Cakto antes de escolher.</p>
+      <a class="text-link" href="https://cakto.app/AbtYRgv/?affiliate=L9dxYEE6" target="_blank" rel="noopener noreferrer">Ver oferta na Cakto <span aria-hidden="true">↗</span></a>
+    </div>
+  </article>
 </section>
-<section class="public-bottom panel"><div><p class="eyebrow">ESCOLHA SEU TREINAMENTO</p><h2>Comece pelo conteúdo que faz sentido para você.</h2><p class="muted">Confira os detalhes, valores e condições diretamente na página de cada oferta.</p></div><div class="public-actions"><a class="cta" href="https://pay.cakto.com.br/zd459qr_795852?affiliate=YuR7Ab9M" target="_blank" rel="noopener noreferrer">TikTok Shop</a><a class="cta" href="https://cakto.app/AbtYRgv/?affiliate=L9dxYEE6" target="_blank" rel="noopener noreferrer">Primeira Venda</a><a class="cta" href="/treinamento/codigo-das-views">Código das Views</a></div></section>
-<p class="micro-note">Link de afiliado: podemos receber uma comissão se você comprar por este link, sem custo adicional para você.</p>
+
+<section class="public-how panel">
+  <div><p class="eyebrow">UMA ESCOLHA CONSCIENTE</p><h2>Entenda primeiro. Decida depois.</h2><p class="muted">Cada treinamento tem uma página com uma explicação curta, público indicado e acesso à oferta original. Confira o conteúdo, o preço e as condições diretamente no checkout.</p></div>
+  <div class="how-points"><span><b>01</b> Conheça a proposta</span><span><b>02</b> Confira os detalhes</span><span><b>03</b> Decida com calma</span></div>
+</section>
+<p class="micro-note affiliate-note">Aviso: alguns links são links de afiliado. Se você comprar por eles, a PHB IA poderá receber uma comissão, sem custo adicional para você. A divulgação não representa garantia de vendas, renda ou resultados.</p>
 {% endblock %}
