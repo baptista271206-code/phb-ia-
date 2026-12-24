@@ -8,6 +8,8 @@
   const messages = document.getElementById("phb-chat-messages");
   if (!panel || !launch || !form) return;
   let history = [];
+  let greeted = false;
+
   const addMessage = (text, who, extra = "") => {
     const node = document.createElement("div");
     node.className = "phb-chat-msg " + who + (extra ? " " + extra : "");
@@ -16,13 +18,43 @@
     messages.scrollTop = messages.scrollHeight;
     return node;
   };
+
+  const addQuickReplies = () => {
+    if (greeted) return;
+    greeted = true;
+    const wrap = document.createElement("div");
+    wrap.className = "phb-chat-quick";
+    [
+      ["Quero aprender sobre afiliados", "Quero entender como funciona trabalhar com afiliados."],
+      ["Quero criar vídeos com IA", "Quero aprender a criar vídeos com inteligência artificial e 3D."],
+      ["Ainda estou explorando", "Ainda não sei qual caminho combina comigo."]
+    ].forEach(([label, value]) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "phb-chat-quick-btn";
+      button.textContent = label;
+      button.addEventListener("click", () => {
+        input.value = value;
+        form.requestSubmit();
+        wrap.remove();
+      });
+      wrap.appendChild(button);
+    });
+    messages.appendChild(wrap);
+  };
+
   const toggle = (open) => {
     panel.hidden = !open;
     launch.hidden = open;
-    if (open) input.focus();
+    if (open) {
+      input.focus();
+      addQuickReplies();
+    }
   };
+
   launch.addEventListener("click", () => toggle(true));
   close.addEventListener("click", () => toggle(false));
+
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     const message = input.value.trim();
