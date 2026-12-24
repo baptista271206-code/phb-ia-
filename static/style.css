@@ -202,3 +202,19 @@ button:hover{filter:brightness(1.07);transform:translateY(-1px)}button.secondary
 
 .mobile-buy-bar{display:none}
 @media(max-width:600px){.mobile-buy-bar{display:block;position:sticky;bottom:8px;z-index:5;padding:8px;margin:18px -6px 12px;border:1px solid rgba(148,163,184,.2);border-radius:14px;background:rgba(10,16,27,.94);backdrop-filter:blur(12px);box-shadow:0 8px 28px rgba(0,0,0,.35)}.mobile-buy-bar .cta{display:flex;width:100%;min-height:46px}.tiktok-faq{margin-top:30px}}
+
+
+/* Persuasão ética: hierarquia visual, clareza e decisão sem pressão */
+.public-hero .micro-note{max-width:620px;line-height:1.65;color:#b8c7d6}
+.path-heading p:not(.eyebrow){max-width:620px;margin-left:auto;margin-right:auto;line-height:1.7}
+.path-option{position:relative;isolation:isolate}
+.path-option:after{content:"";position:absolute;inset:0;border-radius:15px;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(139,222,214,0);transition:box-shadow .18s}
+.path-option:hover:after,.path-option:focus-visible:after{box-shadow:inset 0 0 0 1px rgba(139,222,214,.28)}
+.training-card-copy{min-width:0}
+.training-card-copy h3{letter-spacing:-.2px}
+.card-points{line-height:1.9}
+.text-link{min-height:42px}
+.choice-guide{border-color:rgba(139,222,214,.24);background:linear-gradient(135deg,rgba(27,54,62,.72),rgba(16,24,37,.96))}
+.faq-home details[open]{border-color:rgba(139,222,214,.38);background:rgba(24,45,58,.72)}
+.faq-home summary:focus-visible,.faq-home a:focus-visible,.text-link:focus-visible,.cta:focus-visible{outline:2px solid #9ce8df;outline-offset:3px}
+@media(max-width:600px){.public-hero .public-actions .cta{width:100%;min-height:48px}.path-option{padding:17px}.training-card-copy{padding:20px}.faq-home summary{line-height:1.45}}
