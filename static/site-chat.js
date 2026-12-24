@@ -63,7 +63,7 @@
     input.value = "";
     send.disabled = true;
     send.textContent = "…";
-    const waiting = addMessage("Estou pensando…", "bot");
+    const waiting = addMessage("Rosa tá pensando…", "bot");
     try {
       const response = await fetch("/api/site-chat", {
         method: "POST",
