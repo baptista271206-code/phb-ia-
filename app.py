@@ -921,7 +921,16 @@ def outreach():
     conn = db()
     history = conn.execute("SELECT * FROM meta_inbound ORDER BY id DESC LIMIT 30").fetchall()
     conn.close()
-    return render_template("outreach.html", history=history)
+    messenger_ready = all(os.environ.get(key, "").strip() for key in ("META_PAGE_ACCESS_TOKEN", "META_PAGE_ID"))
+    instagram_ready = all(os.environ.get(key, "").strip() for key in ("META_IG_ACCESS_TOKEN", "META_IG_USER_ID"))
+    webhook_ready = all(os.environ.get(key, "").strip() for key in ("META_APP_SECRET", "META_WEBHOOK_VERIFY_TOKEN"))
+    ai_ready = bool(os.environ.get("OPENAI_API_KEY", "").strip())
+    auto_reply = os.environ.get("PHB_AUTO_REPLY", "false").lower() == "true"
+    return render_template(
+        "outreach.html", history=history,
+        messenger_ready=messenger_ready, instagram_ready=instagram_ready,
+        webhook_ready=webhook_ready, ai_ready=ai_ready, auto_reply=auto_reply
+    )
 
 
 
@@ -966,12 +975,12 @@ def meta_webhook():
 
             conn = db()
             try:
-                conn.execute(
+                inserted_cursor = conn.execute(
                     "INSERT INTO meta_inbound(message_id,channel,sender_id,message,status,created_at) VALUES(?,?,?,?,?,?) ON CONFLICT(message_id) DO NOTHING",
                     (str(message_id), channel, str(sender), text_in[:4000], "Recebida", datetime.now().isoformat(timespec="seconds"))
                 )
-                inserted = conn.execute("SELECT status FROM meta_inbound WHERE message_id=?", (str(message_id),)).fetchone()
-                if not inserted or inserted["status"] != "Recebida":
+                # Ignore webhook retries already stored; this prevents duplicate replies.
+                if inserted_cursor.rowcount == 0:
                     conn.close()
                     continue
                 optout_words = {"parar", "pare", "cancelar", "sair", "stop", "não quero mensagens", "nao quero mensagens"}
