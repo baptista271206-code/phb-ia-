@@ -1,5 +1,26 @@
 {% extends "base.html" %}
-{% block title %}PHB IA · Descubra treinamentos digitais{% endblock %}
+{% block title %}PHB IA · Descubra treinamentos digitais
+<div class="phb-chat" id="phb-chat">
+  <section class="phb-chat-panel" id="phb-chat-panel" aria-label="Conversa com a PHB IA" hidden>
+    <header class="phb-chat-head">
+      <div><strong>PHB IA</strong><small>Assistente virtual · atendimento pelo site</small></div>
+      <button type="button" class="phb-chat-close" id="phb-chat-close" aria-label="Fechar conversa">×</button>
+    </header>
+    <div class="phb-chat-messages" id="phb-chat-messages" aria-live="polite">
+      <div class="phb-chat-msg bot">Oi! Sou a assistente virtual da PHB IA. Posso tirar dúvidas sobre os treinamentos e criação de conteúdo. O que você quer saber?</div>
+    </div>
+    <form class="phb-chat-form" id="phb-chat-form">
+      <label class="sr-only" for="phb-chat-input">Sua mensagem</label>
+      <input id="phb-chat-input" maxlength="1200" placeholder="Digite sua dúvida..." autocomplete="off" required>
+      <button type="submit" id="phb-chat-send">Enviar</button>
+    </form>
+    <p class="phb-chat-note">Não compartilhe senhas ou dados pessoais. Respostas automatizadas; confira os detalhes na página oficial de cada oferta.</p>
+  </section>
+  <button type="button" class="phb-chat-launch" id="phb-chat-launch"><span>✦</span> Conversar com a PHB IA</button>
+</div>
+<script src="{{ url_for('static', filename='site-chat.js') }}" defer></script>
+
+{% endblock %}
 {% block body %}
 <section class="hero public-hero">
   <div class="public-copy">
