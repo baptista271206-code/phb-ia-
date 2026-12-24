@@ -228,7 +228,7 @@ def make_copy(style, audience, product, link):
 
 @app.before_request
 def require_login():
-    if request.endpoint in ("health", "public_home", "training_page", "about", "login", "logout", "static", "meta_webhook"):
+    if request.endpoint in ("health", "public_home", "training_page", "about", "login", "logout", "static", "meta_webhook", "site_chat.site_chat_message"):
         return None
     username = os.environ.get("PHB_USERNAME", "").strip()
     password = os.environ.get("PHB_PASSWORD", "")
