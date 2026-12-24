@@ -45,7 +45,7 @@ def _is_optout(message):
 def _fallback_reply(message, history, products):
     text = message.casefold().strip()
     if _is_optout(message):
-        return "Tudo bem. Não vou insistir. Se quiser voltar a conversar, é só mandar uma nova mensagem."
+        return "Combinado! Rosa não insiste — respeito é bonito e ainda combina com meu batom. Se quiser voltar, é só chamar."
 
     # A short "yes" only authorizes a link when the previous assistant turn explicitly offered it.
     affirmative = text in {"sim", "pode", "pode mandar", "manda", "quero", "claro", "isso", "pode enviar"}
@@ -71,10 +71,10 @@ def _fallback_reply(message, history, products):
     if any(x in text for x in ["vídeo", "video", "3d", "inteligência artificial", "inteligencia artificial", "animação", "animacao", "editar"]):
         return "O Código das Views parece mais alinhado com seu interesse em criação com IA, vídeos e 3D. Você quer criar conteúdo para suas próprias redes ou aprender uma habilidade para oferecer como serviço?"
     if any(x in text for x in ["não sei", "nao sei", "qual curso", "qual treinamento", "qual escolher", "opções", "opcoes"]):
-        return "Vamos pelo seu objetivo, não pela propaganda: você tem mais vontade de aprender a divulgar produtos como afiliado ou criar vídeos e conteúdos com IA?"
+        return "Calma que a Rosa organiza essa bagunça com você 😄 Vamos pelo seu objetivo, não pela propaganda: você quer aprender a divulgar produtos como afiliado ou criar vídeos e conteúdos com IA?"
     if any(x in text for x in ["link", "manda", "envia", "quero conhecer", "quero ver"]):
         return "Claro. Qual proposta você quer conferir: TikTok Shop, Código das Views ou Primeira Venda? Assim envio o endereço correto."
-    return "Posso te ajudar a escolher sem pressão. O que você quer desenvolver primeiro: aprender sobre afiliados e divulgação de produtos, ou criar vídeos com IA e 3D?"
+    return "Opa, chega mais! Sou a Rosa. 😄 Vou te ajudar sem empurrar curso goela abaixo — aqui a gente escolhe com a cabeça e, se combinar, com vontade também. O que você quer desenvolver primeiro: afiliados ou vídeos com IA e 3D?"
 
 def _ai_reply(message, history, products):
     key = os.environ.get("OPENAI_API_KEY", "").strip()
