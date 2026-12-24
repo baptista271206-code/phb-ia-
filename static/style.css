@@ -126,3 +126,10 @@ button:hover{filter:brightness(1.07);transform:translateY(-1px)}button.secondary
 .tiktok-cta{background:linear-gradient(110deg,#9ce8df,#f36b9e);color:#10131d}
 @media(max-width:800px){.training-catalog{grid-template-columns:1fr 1fr}.public-how{grid-template-columns:1fr}.tiktok-mascot-wrap{flex-basis:180px;width:180px}.tiktok-mascot{height:180px}}
 @media(max-width:600px){.public-hero{padding:24px 20px;gap:12px}.public-mascot{width:92px;height:92px;flex-basis:92px}.public-hero h1{font-size:36px}.training-catalog{grid-template-columns:1fr}.training-card-copy p:not(.eyebrow){min-height:0}.tiktok-hero{flex-direction:column}.tiktok-mascot-wrap{width:100%;height:190px;flex-basis:190px}.tiktok-mascot{height:190px}.mascot-speech{right:5%;top:0}.tiktok-explainer{grid-template-columns:1fr}}
+
+/* Fix mascot speech bubble overlap: place the text above the character */
+.tiktok-mascot-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;position:relative;min-width:0}
+.tiktok-mascot-wrap .mascot-speech{position:relative;inset:auto;order:0;width:min(100%,235px);max-width:235px;margin:0;align-self:center;text-align:left;z-index:1;border-radius:15px}
+.tiktok-mascot-wrap .mascot-speech:after{content:"";position:absolute;left:50%;bottom:-7px;width:12px;height:12px;background:rgba(12,22,34,.94);border-right:1px solid rgba(139,222,214,.28);border-bottom:1px solid rgba(139,222,214,.28);transform:translateX(-50%) rotate(45deg)}
+.tiktok-mascot-wrap .tiktok-mascot{order:1;position:relative;z-index:0;flex:0 0 auto}
+@media(max-width:800px){.tiktok-mascot-wrap{width:100%;flex-basis:auto;height:auto;gap:8px}.tiktok-mascot-wrap .mascot-speech{width:min(90%,280px);max-width:280px;align-self:center}.tiktok-mascot-wrap .tiktok-mascot{width:min(78%,210px);height:190px}}
